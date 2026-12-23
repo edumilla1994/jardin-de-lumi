@@ -1,5 +1,7 @@
 # El Jardín de Lumi
 
+**En vivo:** https://jardin-de-lumi.vercel.app · **Repositorio:** https://github.com/edumilla1994/jardin-de-lumi
+
 Aplicación web tranquila con **tres mini-juegos para niños y niñas de 7 a 10 años** que se usan en sesión junto a una psicóloga o psicólogo. Practica tres cosas concretas:
 
 | Juego | Qué practica | Cómo |
