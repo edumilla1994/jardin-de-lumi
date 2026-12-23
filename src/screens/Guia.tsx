@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
-import type { AppStats } from '../types'
+import type { AppSettings, AppStats } from '../types'
 import { EMOTIONS } from '../data/emotions'
 import { INTENSITY_LABEL, STRATEGY_LABELS } from '../data/rounds'
+import { playSfx, unlockAudio } from '../lib/audio'
+import { playVoice } from '../lib/voice'
 import { EmotionFace } from '../components/EmotionFace'
 
 interface GuiaProps {
+  settings: AppSettings
   stats: AppStats
   onResetStats: () => void
   onHome: () => void
@@ -134,9 +137,24 @@ const GAME_GUIDES = [
   },
 ]
 
-export function Guia({ stats, onResetStats, onHome }: GuiaProps) {
+export function Guia({ settings, stats, onResetStats, onHome }: GuiaProps) {
   const [copied, setCopied] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [audioMsg, setAudioMsg] = useState('')
+
+  const handleTestAudio = () => {
+    unlockAudio()
+    if (!settings.sound && !settings.voice) {
+      setAudioMsg('Sonido y voz están desactivados arriba (los interruptores están grises). Actívalos y vuelve a probar.')
+      return
+    }
+    if (settings.sound) playSfx('success', true)
+    if (settings.voice) playVoice('calma_inicio', true)
+    else playSfx('sparkle', true)
+    setAudioMsg(
+      'Reproduciendo la prueba. Si no escuchas, revisa el volumen multimedia de la tablet y que los interruptores de Sonido y Voz estén activados (color dorado).',
+    )
+  }
   const summaryText = useMemo(() => buildSummary(stats), [stats])
   const strategies = Object.entries(stats.strategies).filter(([, n]) => n > 0)
   const recentChecks = stats.selfChecks.slice(-3).reverse()
@@ -215,8 +233,23 @@ export function Guia({ stats, onResetStats, onHome }: GuiaProps) {
             <li>Edad sugerida: 7 a 10 años, con lectura acompañada si es necesario.</li>
             <li>Los datos del resumen se guardan <strong>solo en esta tablet</strong> (almacenamiento local del navegador); no se envían a internet ni incluyen nombres.</li>
             <li>Si el niño expresa malestar intenso o señales de riesgo, detén el juego y sigue tu protocolo profesional.</li>
-            <li>La voz es una narración grabada con voz femenina natural en español peruano (Camila); el sonido y la voz son opcionales y se desactivan en la barra superior.</li>
+            <li>La voz es una narración grabada con voz femenina natural en español peruano (Camila); el sonido y la voz son opcionales. En la barra superior, cada uno tiene un interruptor: dorado = activado, gris = desactivado.</li>
           </ul>
+          <div className="audio-test">
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={handleTestAudio}
+              data-testid="guide-test-audio"
+            >
+              Probar sonido y voz
+            </button>
+            {audioMsg && (
+              <p className="audio-test__msg" role="status" data-testid="guide-test-audio-msg">
+                {audioMsg}
+              </p>
+            )}
+          </div>
         </div>
 
         <section className="guide-summary" aria-labelledby="resumen-title">

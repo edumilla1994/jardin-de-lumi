@@ -3,7 +3,7 @@ import type { AppSettings, EmotionId, Intensity, Screen, SelfCheck, StoredState 
 import { EMOTIONS } from './data/emotions'
 import { INTENSITY_LABEL } from './data/rounds'
 import { createDefaultStats, loadState, newEvent, saveState } from './lib/storage'
-import { playSfx } from './lib/audio'
+import { playSfx, unlockAudio } from './lib/audio'
 import { preloadVoices, stopVoice } from './lib/voice'
 import { GardenBackdrop } from './components/GardenBackdrop'
 import { TopBar } from './components/TopBar'
@@ -33,6 +33,8 @@ export default function App() {
   }, [])
 
   const navigate = useCallback((next: Screen) => {
+    // navigate se ejecuta dentro de un onClick: es el mejor momento para desbloquear el audio.
+    unlockAudio()
     stopVoice()
     setCalmOpen(false)
     setScreen(next)
@@ -41,12 +43,14 @@ export default function App() {
 
   const toggleSound = () => {
     const next = !stored.settings.sound
+    unlockAudio()
     setStored((prev) => ({ ...prev, settings: { ...prev.settings, sound: next } }))
     if (next) playSfx('tap', true)
   }
 
   const toggleVoice = () => {
     const next = !stored.settings.voice
+    unlockAudio()
     if (!next) stopVoice()
     setStored((prev) => ({ ...prev, settings: { ...prev.settings, voice: next } }))
   }
@@ -178,7 +182,12 @@ export default function App() {
           />
         )}
         {screen === 'guia' && (
-          <Guia stats={stored.stats} onResetStats={resetStats} onHome={() => navigate('home')} />
+          <Guia
+            settings={settings}
+            stats={stored.stats}
+            onResetStats={resetStats}
+            onHome={() => navigate('home')}
+          />
         )}
       </main>
 

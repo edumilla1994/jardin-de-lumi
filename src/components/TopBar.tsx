@@ -83,25 +83,33 @@ export function TopBar({
       <div className="topbar__right">
         <button
           type="button"
-          className="topbtn"
+          className={`topbtn topbtn--toggle ${settings.sound ? 'is-on' : 'is-off'}`}
           onClick={onToggleSound}
           aria-pressed={settings.sound}
-          aria-label={`Sonido ${settings.sound ? 'activado' : 'desactivado'}. Toca para cambiar.`}
+          aria-label={`Sonido ${settings.sound ? 'activado' : 'desactivado'}. Toca para ${settings.sound ? 'silenciar' : 'activar'}.`}
+          title={settings.sound ? 'Sonido activado (toca para silenciar)' : 'Sonido desactivado (toca para activar)'}
           data-testid="toggle-sound"
         >
           <SpeakerIcon on={settings.sound} />
-          <span>Sonido: {settings.sound ? 'sí' : 'no'}</span>
+          <span className="topbtn__label">Sonido</span>
+          <span className="switch" aria-hidden="true">
+            <span className="switch__dot" />
+          </span>
         </button>
         <button
           type="button"
-          className="topbtn"
+          className={`topbtn topbtn--toggle ${settings.voice ? 'is-on' : 'is-off'}`}
           onClick={onToggleVoice}
           aria-pressed={settings.voice}
-          aria-label={`Voz ${settings.voice ? 'activada' : 'desactivada'}. Toca para cambiar.`}
+          aria-label={`Voz ${settings.voice ? 'activada' : 'desactivada'}. Toca para ${settings.voice ? 'desactivar' : 'activar'}.`}
+          title={settings.voice ? 'Voz activada (toca para desactivar)' : 'Voz desactivada (toca para activar)'}
           data-testid="toggle-voice"
         >
           <VoiceIcon />
-          <span>Voz: {settings.voice ? 'sí' : 'no'}</span>
+          <span className="topbtn__label">Voz</span>
+          <span className="switch" aria-hidden="true">
+            <span className="switch__dot" />
+          </span>
         </button>
         <button
           type="button"

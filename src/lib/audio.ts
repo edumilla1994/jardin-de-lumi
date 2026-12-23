@@ -1,8 +1,10 @@
 export type SfxName = 'tap' | 'success' | 'soft' | 'sparkle' | 'retry' | 'whoosh'
 
 let audioContext: AudioContext | null = null
+let unlocked = false
+let unlockAttempts = 0
 
-/** AudioContext compartido por la voz y los efectos de sonido. */
+/** Crea (una sola vez) el AudioContext compartido por la voz y los efectos. */
 export function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
   try {
@@ -13,13 +15,54 @@ export function getAudioContext(): AudioContext | null {
       if (!Ctor) return null
       audioContext = new Ctor()
     }
-    if (audioContext.state === 'suspended') {
-      void audioContext.resume().catch(() => undefined)
-    }
     return audioContext
   } catch {
     return null
   }
+}
+
+/**
+ * Desbloquea el audio dentro de un gesto del usuario (tap/click/tecla).
+ * En iPad/Android el AudioContext nace "suspended" y solo se activa con un gesto
+ * real; reproducir un buffer silencioso en el mismo gesto es el desbloqueo más
+ * compatible (incluido iOS Safari). Se intenta en varios eventos del mismo toque
+ * (pointerdown, touchstart, touchend, click) hasta que el contexto quede "running".
+ */
+export function unlockAudio(): AudioContext | null {
+  const ctx = getAudioContext()
+  if (!ctx) return null
+  try {
+    const state = ctx.state as string
+    if (state === 'suspended' || state === 'interrupted') {
+      const result = ctx.resume() as Promise<void> | undefined
+      if (result && typeof result.then === 'function') {
+        result
+          .then(() => {
+            if (ctx.state === 'running') unlocked = true
+          })
+          .catch(() => undefined)
+      }
+    } else if (state === 'running') {
+      unlocked = true
+    }
+    if (!unlocked && unlockAttempts < 24) {
+      unlockAttempts += 1
+      const silent = ctx.createBuffer(1, 1, 22050)
+      const source = ctx.createBufferSource()
+      source.buffer = silent
+      source.connect(ctx.destination)
+      source.start(0)
+    }
+  } catch {
+    // Sin consecuencia: la voz tiene además un respaldo HTML.
+  }
+  return ctx
+}
+
+/** Útil para diagnóstico: si el contexto ya está corriendo, el audio saldrá. */
+export function audioState(): string {
+  if (!audioContext) return 'sin-contexto'
+  return `${audioContext.state}${unlocked ? ':desbloqueado' : ''}`
 }
 
 function tone(
@@ -50,7 +93,8 @@ function tone(
 /** Sonidos suaves sintetizados con Web Audio (sin archivos externos). */
 export function playSfx(name: SfxName, enabled: boolean): void {
   if (!enabled) return
-  const ctx = getAudioContext()
+  // Se llama desde manejadores onClick: aprovecha el gesto para desbloquear el audio.
+  const ctx = unlockAudio()
   if (!ctx) return
 
   switch (name) {

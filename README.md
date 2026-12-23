@@ -30,7 +30,9 @@ Es una web instalable (PWA): no se descarga de una tienda de aplicaciones.
 
 1. Abrir el enlace en Chrome (Android) o Safari (iPad).
 2. Menú del navegador → **«Agregar a pantalla principal»** / **«Instalar aplicación»**. Queda un ícono como cualquier app y se abre a pantalla completa.
-3. La voz (narración en español peruano, voz femenina **Camila**) y el sonido se pueden activar o desactivar desde la barra superior. La primera vez que se abre con internet queda cacheada para funcionar sin conexión.
+3. En la barra superior, **Sonido** y **Voz** tienen un interruptor: **dorado = activado**, **gris = desactivado**. Tócalos si no escuchas nada. La voz es narración en español peruano (voz femenina **Camila**).
+4. En **Guía para Caro** hay un botón **«Probar sonido y voz»** para verificar el audio en la tablet en un toque.
+5. La primera vez que se abre con internet queda cacheada para funcionar sin conexión. Si hay una versión nueva publicada, la app se recarga sola al tomar control el service worker.
 
 ## Voz y narración
 
@@ -91,6 +93,8 @@ docs/
 - Revisión visual en tablet horizontal (1024×768) y vertical (768×1024).
 - Build de producción con PWA: 43 audios y fuentes precacheadas.
 - Prueba de latencia de voz: 43 MP3 descargados una sola vez al cargar; primera voz ~70 ms; voces siguientes **2–5 ms** desde memoria; reproducción verificada **sin conexión** (offline) usando `AudioBuffer`, sin fallback HTML.
+- Simulación de tablet con toque real: **Android tablet** (Chromium 800×1280 y 1280×800, `has_touch`) y **iPad** (WebKit 810×1080 y 1080×810): sin desbordes horizontales en inicio, turnos, emociones, semáforo y guía. En Chromium con toque, el `AudioContext` queda `running` y la voz suena desde el primer toque; el desbloqueo se intenta en `pointerdown`, `touchstart`, `touchend`, `click` y directamente en los `onClick` (navegación, sonidos y prueba de audio).
+- Botón **«Probar sonido y voz»** en la guía y verificación de interruptores de Sonido/Voz.
 
 ## Despliegue en Vercel
 

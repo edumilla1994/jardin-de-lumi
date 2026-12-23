@@ -1,4 +1,4 @@
-import { getAudioContext } from './audio'
+import { getAudioContext, unlockAudio } from './audio'
 
 /**
  * Narración pregrabada del Jardín de Lumi con reproducción instantánea.
@@ -98,29 +98,18 @@ function ensureUnlockListeners(): void {
   if (unlockBound || typeof window === 'undefined') return
   unlockBound = true
   const unlock = () => {
-    const ctx = getAudioContext()
-    if (ctx && ctx.state === 'suspended') {
-      void ctx.resume().catch(() => undefined)
-    }
+    // Se intenta en cada evento del toque (pointerdown, touchstart, touchend y click)
+    // porque iPadOS/Safari no siempre considera "activación" al primero.
+    unlockAudio()
     if (!gestureSeen) {
       gestureSeen = true
-      // Desbloqueo clásico de iOS Safari: un buffer silencioso dentro del gesto.
-      try {
-        if (ctx) {
-          const silent = ctx.createBuffer(1, 1, 22050)
-          const source = ctx.createBufferSource()
-          source.buffer = silent
-          source.connect(ctx.destination)
-          source.start(0)
-        }
-      } catch {
-        // Sin consecuencia: la voz tiene además un fallback HTML.
-      }
       void decodeAllWhenPossible()
     }
   }
   window.addEventListener('pointerdown', unlock, { capture: true, passive: true })
   window.addEventListener('touchstart', unlock, { capture: true, passive: true })
+  window.addEventListener('touchend', unlock, { capture: true, passive: true })
+  window.addEventListener('click', unlock, { capture: true })
   window.addEventListener('keydown', unlock, { capture: true })
 }
 
@@ -257,13 +246,10 @@ export function preloadVoices(ids: readonly string[] = VOICE_IDS): void {
 }
 
 function startBuffer(id: string, buffer: AudioBuffer): void {
-  const ctx = getAudioContext()
+  const ctx = unlockAudio()
   if (!ctx) {
     playFallback(id)
     return
-  }
-  if (ctx.state === 'suspended') {
-    void ctx.resume().catch(() => undefined)
   }
   try {
     const source = ctx.createBufferSource()
@@ -317,13 +303,10 @@ export function playVoice(id: string, enabled: boolean): void {
     startBuffer(id, buffer)
     return
   }
-  const ctx = getAudioContext()
+  const ctx = unlockAudio()
   if (!ctx) {
     playFallback(id)
     return
-  }
-  if (ctx.state === 'suspended') {
-    void ctx.resume().catch(() => undefined)
   }
   pendingId = id
   void loadVoice(id).then((loaded) => {
