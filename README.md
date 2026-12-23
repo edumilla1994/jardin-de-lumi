@@ -1,0 +1,114 @@
+# El Jardín de Lumi
+
+Aplicación web tranquila con **tres mini-juegos para niños y niñas de 7 a 10 años** que se usan en sesión junto a una psicóloga o psicólogo. Practica tres cosas concretas:
+
+| Juego | Qué practica | Cómo |
+|---|---|---|
+| **Turnos con Lumi** | Respetar turnos: esperar el propio, dar el turno al otro y tolerar que el otro avance primero | Dos fichas avanzan por un sendero; cuando Lumi se adelanta aparece una tarjeta de calma (respirar, decir cómo me siento o esperar y seguir) |
+| **Detectives de emociones** | Reconocer emociones en otros y nombrar la emoción propia del momento | Seis rondas de caras + historias y, al final, «¿Cómo te sientes TÚ ahora?» con intensidad |
+| **El semáforo de la calma** | Tolerar la espera y la frustración usando estrategias de regulación | Luz roja = esperar; luz verde = tocar. Si se apura, elige una estrategia (respirar, contar hasta 3, decir «¡puedo esperar!») y vuelve a intentarlo |
+
+Siempre disponible: **Rincón de calma** (tres respiraciones guiadas) y **Guía para la terapeuta** con orientaciones, preguntas para conversar, qué observar y un resumen copiable de la sesión.
+
+> Herramienta de apoyo psicoeducativo. No es una prueba psicométrica, no diagnostica ni reemplaza el juicio clínico. Los datos se guardan **solo en la tablet** (almacenamiento local), sin nombres ni envío a internet.
+
+## Capturas
+
+| Inicio | Turnos con Lumi |
+|---|---|
+| ![Inicio](docs/capturas/01_inicio.png) | ![Turnos con Lumi](docs/capturas/02_turnos.png) |
+| **Detectives de emociones** | **El semáforo de la calma** |
+| ![Detectives de emociones](docs/capturas/03_emociones.png) | ![El semáforo de la calma](docs/capturas/04_semaforo.png) |
+
+Más detalle de la guía para la terapeuta en [`docs/capturas/05_guia.png`](docs/capturas/05_guia.png) y decisiones de diseño en [`docs/diseno.md`](docs/diseno.md).
+
+## Cómo se usa en la tablet
+
+Es una web instalable (PWA): no se descarga de una tienda de aplicaciones.
+
+1. Abrir el enlace en Chrome (Android) o Safari (iPad).
+2. Menú del navegador → **«Agregar a pantalla principal»** / **«Instalar aplicación»**. Queda un ícono como cualquier app y se abre a pantalla completa.
+3. La voz (narración en español peruano, voz femenina **Camila**) y el sonido se pueden activar o desactivar desde la barra superior. La primera vez que se abre con internet queda cacheada para funcionar sin conexión.
+
+## Voz y narración
+
+La voz no depende de las voces del sistema de la tablet: las 43 narraciones están grabadas en MP3 con **Edge TTS**, voz **`es-PE-CamilaNeural`** (femenina, español de Perú, natural), a velocidad `-4 %`. Están en `public/audio/voz/` (~1.5 MB) y las precachea el service worker.
+
+Para regenerarlas o cambiar de voz:
+
+```powershell
+python -m pip install edge-tts
+python scripts/generar_voces.py --listar-voces
+python scripts/generar_voces.py                                   # Camila (por defecto)
+python scripts/generar_voces.py --voz es-MX-DaliaNeural --rate=-4%
+python scripts/generar_voces.py --solo turnos_intro turnos_fin
+```
+
+Los textos de cada clip están en `scripts/voz_guiones.json`. Si se agrega una narración nueva, se añade la clave al JSON, se regenera el audio y se llama `playVoice('clave', vozActiva)` en el código.
+
+## Desarrollo
+
+Requisitos: Node.js 20+ (probado con Node 26), npm.
+
+```powershell
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # genera dist/ y el service worker PWA
+npm run preview    # sirve la build de producción
+```
+
+Stack: **React 19 + TypeScript + Vite 8**, `vite-plugin-pwa` (Workbox), Fontsource (Fredoka + Nunito), ilustraciones SVG propias y sonidos sintetizados con Web Audio API.
+
+### Estructura
+
+```
+public/
+  audio/voz/            43 narraciones MP3 (Camila, es-PE)
+  icons/                íconos PWA (192, 512, maskable, apple-touch)
+  favicon.svg
+scripts/
+  generar_voces.py      regenera las narraciones con Edge TTS
+  voz_guiones.json      texto de cada clip
+src/
+  App.tsx               navegación, ajustes y estadísticas locales
+  data/                 emociones, rondas, intensidades y estrategias
+  lib/                  audio (Web Audio), voz (MP3), almacenamiento local
+  components/           Lumi, EmotionFace, fondo, barra superior, respiración
+  screens/              Home, Turnos, Emociones, Semaforo, Guia
+  styles.css            sistema visual completo y responsive
+docs/
+  diseno.md             decisiones de diseño y enfoque terapéutico
+  capturas/             capturas de la app
+```
+
+### Pruebas realizadas
+
+- Flujo E2E completo con Playwright (Chrome headless, 1024×768): los tres juegos de principio a fin, respuestas correctas/incorrectas, pistas, autoevaluación, estrategias de calma, persistencia tras recargar, guía con datos, copiar resumen y borrar datos. Sin errores de consola.
+- Revisión visual en tablet horizontal (1024×768) y vertical (768×1024).
+- Build de producción con PWA: 43 audios y fuentes precacheadas.
+
+## Despliegue en Vercel
+
+El proyecto es estático (Vite → `dist/`). Vercel detecta Vite automáticamente: build `npm run build`, salida `dist`.
+
+```powershell
+npm i -g vercel     # o usar npx vercel
+vercel --prod
+vercel git connect  # auto-deploy en cada push a main
+```
+
+## Privacidad y límites
+
+- Sin cuentas, sin analytics, sin backend y sin envío de datos.
+- El resumen de sesión se guarda en `localStorage` de la tablet; se puede copiar y borrar desde la guía.
+- No incluye pruebas protegidas ni criterios diagnósticos textuales.
+- Edad sugerida: 7 a 10 años, con lectura acompañada si hace falta. Si hay malestar intenso o señales de riesgo, detener el juego y seguir el protocolo profesional correspondiente.
+- En Perú: Línea **113 opción 5** (salud mental, MINSA, gratuita, 24 h) y **Línea 100** (violencia familiar y sexual).
+
+## Créditos y licencias
+
+- Código: MIT (ver `LICENSE`).
+- Tipografías: **Fredoka** y **Nunito** vía Fontsource (SIL Open Font License 1.1).
+- Personajes, ilustraciones y fondo: SVG originales de este proyecto.
+- Narración: generada con **Edge TTS** (voces neuronales de Microsoft; `es-PE-CamilaNeural`).
+- Librerías: React, Vite, vite-plugin-pwa (MIT).
