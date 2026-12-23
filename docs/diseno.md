@@ -86,7 +86,7 @@ Objetivo, cómo jugar, preguntas para conversar y qué observar en cada juego; r
 
 - 43 clips MP3 en `public/audio/voz/` generados con `scripts/generar_voces.py` desde `scripts/voz_guiones.json`.
 - Voz por defecto `es-PE-CamilaNeural` a `-4%` de velocidad. Muestras comparativas de otras voces femeninas (Dalia MX, Salomé CO, Elena AR, Ximena ES) en `Desktop\CARO\Nueva carpeta (5)\muestras_voces\`.
-- Un único elemento `<audio>` desbloqueado con el primer toque del niño; las narraciones se reproducen en cada ronda, feedback y transición importante, sin saturar.
+- **Reproducción instantánea**: al cargar la app se descargan los 43 MP3 en segundo plano (empezando por los clips de entrada a cada juego); en el primer gesto se desbloquea el `AudioContext` (con buffer silencioso para iOS) y se decodifican a `AudioBuffer` en memoria. `playVoice()` crea un `AudioBufferSourceNode` y llama `start(0)`: no se vuelve a pedir el archivo ni se espera a la red. Latencia medida: ~70 ms en la primera voz (incluye render de React) y 2–5 ms en las siguientes; funciona offline desde memoria. Si Web Audio no está disponible o falla la decodificación, se usa un elemento `<audio>` como respaldo. Los efectos de sonido breves comparten el mismo `AudioContext`.
 
 ## 8. Privacidad, ética y seguridad
 

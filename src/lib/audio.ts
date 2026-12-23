@@ -2,7 +2,8 @@ export type SfxName = 'tap' | 'success' | 'soft' | 'sparkle' | 'retry' | 'whoosh
 
 let audioContext: AudioContext | null = null
 
-function getContext(): AudioContext | null {
+/** AudioContext compartido por la voz y los efectos de sonido. */
+export function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
   try {
     if (!audioContext) {
@@ -13,7 +14,7 @@ function getContext(): AudioContext | null {
       audioContext = new Ctor()
     }
     if (audioContext.state === 'suspended') {
-      void audioContext.resume()
+      void audioContext.resume().catch(() => undefined)
     }
     return audioContext
   } catch {
@@ -49,7 +50,7 @@ function tone(
 /** Sonidos suaves sintetizados con Web Audio (sin archivos externos). */
 export function playSfx(name: SfxName, enabled: boolean): void {
   if (!enabled) return
-  const ctx = getContext()
+  const ctx = getAudioContext()
   if (!ctx) return
 
   switch (name) {

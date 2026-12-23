@@ -4,7 +4,7 @@ import { EMOTIONS } from './data/emotions'
 import { INTENSITY_LABEL } from './data/rounds'
 import { createDefaultStats, loadState, newEvent, saveState } from './lib/storage'
 import { playSfx } from './lib/audio'
-import { stopVoice } from './lib/voice'
+import { preloadVoices, stopVoice } from './lib/voice'
 import { GardenBackdrop } from './components/GardenBackdrop'
 import { TopBar } from './components/TopBar'
 import { BreathingModal } from './components/BreathingModal'
@@ -26,6 +26,11 @@ export default function App() {
   useEffect(() => {
     saveState(stored)
   }, [stored])
+
+  useEffect(() => {
+    // Descarga y decodifica las narraciones al abrir la app para que suenen al instante.
+    preloadVoices()
+  }, [])
 
   const navigate = useCallback((next: Screen) => {
     stopVoice()

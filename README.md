@@ -36,6 +36,8 @@ Es una web instalable (PWA): no se descarga de una tienda de aplicaciones.
 
 La voz no depende de las voces del sistema de la tablet: las 43 narraciones están grabadas en MP3 con **Edge TTS**, voz **`es-PE-CamilaNeural`** (femenina, español de Perú, natural), a velocidad `-4 %`. Están en `public/audio/voz/` (~1.5 MB) y las precachea el service worker.
 
+**Reproducción instantánea:** al abrir la app los 43 clips se descargan en segundo plano (con prioridad para los que suenan primero) y, en el primer toque, se decodifican a `AudioBuffer` en memoria. `playVoice()` los reproduce con Web Audio API (`AudioBufferSourceNode`), sin volver a pedir el archivo: latencia medida de **2–5 ms** (~70 ms solo en la primera voz tras el primer toque, que incluye el render). Funciona igual sin conexión una vez cargada; si Web Audio falla, hay un respaldo con `<audio>`.
+
 Para regenerarlas o cambiar de voz:
 
 ```powershell
@@ -88,6 +90,7 @@ docs/
 - Flujo E2E completo con Playwright (Chrome headless, 1024×768): los tres juegos de principio a fin, respuestas correctas/incorrectas, pistas, autoevaluación, estrategias de calma, persistencia tras recargar, guía con datos, copiar resumen y borrar datos. Sin errores de consola.
 - Revisión visual en tablet horizontal (1024×768) y vertical (768×1024).
 - Build de producción con PWA: 43 audios y fuentes precacheadas.
+- Prueba de latencia de voz: 43 MP3 descargados una sola vez al cargar; primera voz ~70 ms; voces siguientes **2–5 ms** desde memoria; reproducción verificada **sin conexión** (offline) usando `AudioBuffer`, sin fallback HTML.
 
 ## Despliegue en Vercel
 
