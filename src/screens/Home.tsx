@@ -139,7 +139,7 @@ export function Home({ stats, onStart, onOpenGuide }: HomeProps) {
           <span className="door__kicker">Juego de turnos · 3D</span>
           <span className="door__title">Turnos con Lumi</span>
           <span className="door__desc">
-            Lanza el dado, espera tu turno y lleguen juntos a la colina en un jardín mágico.
+            Lanza el dado, espera tu turno, supera cartas sorpresa y lleguen juntos a la colina.
           </span>
           <span className="door__cta">
             Jugar en 3D <ArrowIcon />

@@ -22,6 +22,8 @@ Las tres puertas del inicio abren ahora una experiencia 3D en el mismo jardín n
 | Dar el turno a Lumi | Di en voz alta «¡Te toca, Lumi!» y toca el botón o el dado. |
 | Mirar alrededor | Arrastra sobre el jardín: la cámara orbita y vuelve sola a la vista base. |
 | Toca el mundo | Lumi y el sol reaccionan; el estanque hace ondas con lotos farol; los hongos rebotan soltando esporas; el suelo suelta chispitas. |
+| Cartas sorpresa | Después de los turnos 1, 3, 5 y 7 del niño aparece una **carta sorpresa** dentro del jardín: 1) **parejas de emociones** (memoria con 6 cartas y 3 parejas), 2) **dado de retos** (dado 3D con una acción breve para hacer: respirar hondo, 3 saltitos, 3 palmadas, estirarse, caminar despacio o sonreír), 3) **carta «¿Quieres seguir jugando?»** y 4) **Simón de luciérnagas** (mirar 3 luces de colores y repetir el orden). Sin puntaje ni penalización; cada carta tiene «Saltar» y se puede resolver con toques grandes. |
+| Carta de decisión | La carta del turno 5 pregunta **«¿Quieres seguir jugando?»** con dos cartas grandes: «Sí, sigamos» o «Parar aquí». Si elige parar, aparece una tarjeta serena («Está bien parar») con «Seguir jugando» o «Volver al jardín». Parar no cuenta como partida completada y queda anotado para la terapeuta. |
 | Cierre | Llegan a la colina con confeti y la celebración de Lumi. No se añade texto extra para el niño; la terapeuta puede proponer oralmente «Cuando algo no salga como quiero, yo puedo…» (sugerencia en la Guía). |
 | Modo 2D | Enlace «Modo 2D» en la cabecera; desde el 2D se vuelve con «Volver al 3D». |
 
@@ -92,9 +94,11 @@ src/lib/jardin3d/            base común de los tres juegos 3D
 src/lib/turnos3d/            engine.ts + die.ts (dado, cámara del sendero, dado 3D)
 src/lib/emociones3d/         engine.ts + creature.ts (amigo-burbuja y orbes)
 src/lib/semaforo3d/          engine.ts (semáforo mágico, luces, respiración, luciérnagas)
+src/components/minigames/     cartas sorpresa de Turnos (React + CSS, sin dependencias):
+  MiniGameOverlay, MemoryCards, ActionDie, SimonFireflies, ChoiceCard, types
 src/screens/
   Turnos3D.tsx, Emociones3D.tsx, Semaforo3D.tsx   (carga diferida)
-  jardin3d.css               estilos compartidos de los visores 3D
+  jardin3d.css               estilos compartidos de los visores 3D y minijuegos
 ```
 
 - **Todo procedural:** geometrías de Three.js, texturas dibujadas en canvas y shaders propios (cielo, estrellas, luciérnagas, agua con ondas, aurora). Sin modelos GLB, HDRIs ni imágenes externas; escenario con semilla fija. Funciona sin conexión tras la primera carga.
@@ -106,10 +110,11 @@ src/screens/
 
 ## 5. Accesibilidad y cuidado
 
-- Tarjetas y botones en HTML; el canvas tiene `aria-label` descriptivo; el dado y el semáforo siempre tienen su botón equivalente.
+- Tarjetas y botones en HTML; el canvas tiene `aria-label` descriptivo; el dado y el semáforo siempre tienen su botón equivalente. Las cartas sorpresa son un `role="dialog"` con foco inicial en la tarjeta, botones grandes con `aria-label`, y «Saltar» siempre disponible salvo en la carta de decisión (donde las dos opciones son la salida).
 - «Modo 2D» visible en los tres juegos y «Volver al 3D» en las versiones ilustradas.
-- En móviles muy estrechos (≤ 620 px) se oculta el botón flotante «Rincón de calma» para no tapar los controles; las tarjetas de calma propias de cada juego siguen ofreciendo respirar y nombrar emociones.
-- Notas automáticas en la Guía: estrategias elegidas, autoevaluación y gestos de acompañamiento (p. ej. «Acompañó al amigo-burbuja: se quedó con él») se guardan como **texto breve** en «Últimos momentos» (máximo 25 notas locales) para que la terapeuta pueda retomarlos sin interrumpir el juego. La Guía incluye además orientaciones y frases «Cuando…, yo puedo…» para conversar al cerrar.
+- En móviles muy estrechos (≤ 620 px) se oculta el botón flotante «Rincón de calma» para no tapar los controles; las tarjetas de calma propias de cada juego siguen ofreciendo respirar y nombrar emociones. La capa de minijuego cabe sin desbordes horizontales en 390×844 y tiene scroll interno si hiciera falta.
+- Notas automáticas en la Guía: estrategias elegidas, autoevaluación, gestos de acompañamiento (p. ej. «Acompañó al amigo-burbuja: se quedó con él») y resultados de las cartas sorpresa (p. ej. «Turnos: encontró las 3 parejas de emociones», «Turnos: eligió seguir jugando», «Turnos: prefirió parar aquí por ahora») se guardan como **texto breve** en «Últimos momentos» (máximo 25 notas locales) para que la terapeuta pueda retomarlos sin interrumpir el juego.
+- Sin puntaje, cronómetro ni fracaso en los minijuegos: si el niño se equivoca en las parejas o en Simón, el juego lo invita a seguir sin penalización; «Saltar» y «Parar aquí» respetan que no quiera hacer algo.
 - Sin cambios en privacidad ni límites: almacenamiento solo local, sin pedir el nombre del niño ni enviar datos a internet; apoyo psicoeducativo, no diagnóstico.
 
 ## 6. Pruebas realizadas
@@ -118,4 +123,45 @@ src/screens/
 - **Emociones 3D:** 6 rondas completas con error deliberado y pista; gestos de acompañamiento con íconos (👂 🤗 🌬️) probados en la ronda 1 (dos toques seguidos cuentan como una sola nota en la Guía) y ronda 2 (respirar); autoevaluación con emociones e intensidad persistida en `localStorage`; sin bloques de texto nuevos en la autoevaluación ni en el cierre; 390×844 sin desbordes horizontales; sin errores de consola. La Guía muestra las notas automáticas «Acompañó al amigo-burbuja: …» y las orientaciones nuevas para la terapeuta.
 - **Semáforo 3D:** 3 rondas completas con acierto por botón y por **toque directo al semáforo 3D**; toque temprano → estrategia «contar hasta 3» y «decir ¡puedo esperar!»; reinicio; 3 luciérnagas; 768×1024 y móvil; texto breve de espera conservado; sin errores de consola.
 - **Turnos 3D:** flujo completo, dado táctil/deslizable, tarjeta de calma y llegada a la colina; sin texto nuevo añadido al cierre; sin errores de consola.
-- **Build de producción:** chunk común de Three.js/jardín (~164 KB gzip) y chunks pequeños por juego, todos diferidos; bundle inicial sin Three.js (~92 KB gzip); service worker precachea todo para uso sin conexión.
+- **Cartas sorpresa y minijuegos (build de producción, 2026-12-29):** flujo E2E completo de Turnos con los 4 eventos en orden y `prefers-reduced-motion`: parejas de emociones resueltas al primer intento y con un fallo deliberado (nota «1 intento fallido»); dado de retos con resultado; carta de decisión con «Sí, sigamos», con «Parar aquí» → «Seguir jugando» (el juego retoma el turno de Lumi) y con «Parar aquí» → «Volver al jardín» (no suma partida completada); Simón de luciérnagas con acierto directo y con fallo deliberado que repite la secuencia (nota «1 intento extra»); botón «Saltar» en memoria/dado/Simón; las cuatro cartas caben en móvil 390×844 sin desbordes ni scroll (`cardW=331`, `overlayFits=true`, alturas 273–363 px); las cuatro notas aparecen en «Últimos momentos» de la Guía; sin errores de consola.
+- **Build de producción:** chunk común de Three.js/jardín (~164 KB gzip), Turnos con minijuegos ~15 KB gzip, Emociones y Semáforo ~8–10 KB gzip, todos diferidos; bundle inicial sin Three.js (~92 KB gzip); service worker precachea todo para uso sin conexión.
+
+## 7. Cartas sorpresa y minijuegos dentro de Turnos (2026-12-29)
+
+### 7.1 Biblioteca de minijuegos investigadas en GitHub
+
+Se buscaron colecciones y librerías de minijuegos HTML/JS para importar y también librerías de dados y cartas. Datos de estrellas y licencia revisados el 2026-12-29:
+
+| Repositorio / paquete | Qué es | Licencia | Lectura para este proyecto |
+|---|---|---|---|
+| [toolness/fancy-friday](https://github.com/toolness/fancy-friday) | Metajuego de microjuegos en `<iframe>` con API `postMessage` | Sin licencia | La idea del marco es útil, pero es de 2014, tiene 1 estrella y no se puede reutilizar sin permiso. |
+| [ritaban06/mini-js-games-hub](https://github.com/ritaban06/mini-js-games-hub) | ~60 minijuegos HTML/CSS/JS autocontenidos (memoria, emoji match, secuencias, Simón, etc.) | MIT | La colección más cercana para importar. Pero son juegos arcade con estilos, marcadores y ritmos muy distintos; algunos usan tiempo o fracaso, y suman peso al precache sin conexión. |
+| [SinceraXY/GameHub](https://github.com/SinceraXY/GameHub) | 42 juegos HTML5 categorizados (acción, memoria, puzzle, tablero) | Apache-2.0 | Buena referencia, pero mayoría son acción/arcade; no encaja en el tono tranquilo ni en la estética 3D. |
+| [sausi-7/games](https://github.com/sausi-7/games) | 142 juegos en Phaser, Three.js y vanilla JS | MIT | Mucha variedad, pero generados con IA, con dependencias y estilos mezclados; importar varios rompería la coherencia visual y el tamaño. |
+| [spsokhi/mini-games](https://github.com/spsokhi/mini-games) | 28 juegos en un solo HTML | Sin licencia | No se puede reutilizar; buena referencia de nombres y mecánicas. |
+| [cholf5/minigames](https://github.com/cholf5/minigames) y [lhh010/dsh-minigames](https://github.com/lhh010/dsh-minigames) | Colecciones grandes (MIT / BSD-3) | MIT / BSD-3 | En su mayoría en chino y orientadas a otro entorno (DSH / docencia); no encajan directamente. |
+| [3d-dice/dice-box-threejs](https://github.com/3d-dice/dice-box-threejs) | Dado 3D con Three.js y cannon-es | MIT | Depende de Three `^0.143` y cannon-es; nuestro proyecto usa Three `0.188`. `@3d-dice/dice-box` (BabylonJS 5) es aún más pesado. |
+| [richardhealy/open-dice](https://github.com/richardhealy/open-dice) | Motor de dados JS con Three r162+ | MIT | Compatible y ligero, pero el dado 3D propio ya funciona y está integrado al sendero; añadirlo no compensaba. |
+| [cardmeister/cardmeister.github.io](https://github.com/cardmeister/cardmeister.github.io) y [richardschneider/cardsJS](https://github.com/richardschneider/cardsJS) | Cartas de baraja de 52 naipes (SVG / CSS 3D) | Sin licencia | Son naipes franceses, no cartas de emociones o del jardín; además no tienen licencia clara. |
+| [heruka-urgyen/react-playing-cards](https://github.com/heruka-urgyen/react-playing-cards) y [letele/playing-cards](https://github.com/letele/playing-cards) | Naipes en React / SVG | MIT / CC0 | Licencias cómodas, pero de nuevo baraja estándar; no hace falta para cartas ilustradas propias. |
+
+**Decisión:** no importar una biblioteca completa. Las colecciones existentes o son demasiado arcade (tiempo, puntaje, fracaso), tienen estilos ajenos, pesan más de lo que aportan o no tienen licencia clara; los dados/cartas estándar no encajan. En su lugar se construyó un marco propio de **cartas sorpresa** en React + CSS + Three.js, reutilizando `EmotionFace`, `Lumi`, los sonidos y los estilos del jardín: sin dependencias nuevas, sin conexión, ligero y con el mismo tono tranquilo.
+
+### 7.2 Las cuatro cartas de Turnos con Lumi
+
+Aparecen al terminar el 1.º, 3.º, 5.º y 7.º turno del niño (el 5.º es la carta de decisión), después de mover su ficha y antes del turno de Lumi. Son juegos de 5–15 segundos, sin puntaje ni cronómetro:
+
+1. **Parejas del jardín** (`MemoryCards`): 6 cartas boca abajo con las caras de alegría, calma y sorpresa; hay que encontrar las 3 parejas. Si falla, las cartas se vuelven a tapar y puede seguir; la nota de la Guía indica si lo logró al primer intento o cuántos fallos tuvo.
+2. **Dado de retos** (`ActionDie`): cubo 3D en CSS que gira al tocarlo y muestra una acción breve para hacer en el momento (respirar hondo, 3 saltitos, 3 palmadas, estirarse, caminar despacio o sonreír). Se confirma con «¡Listo!»; la acción queda anotada.
+3. **Carta del jardín** (`ChoiceCard`): pregunta **«¿Quieres seguir jugando?»** con «Sí, sigamos» o «Parar aquí». Si elige parar, aparece «Está bien parar» con «Seguir jugando» o «Volver al jardín»; parar no penaliza ni cuenta como partida completada.
+4. **Sigue a las luciérnagas** (`SimonFireflies`): 3 luces de colores se encienden en orden y el niño las repite tocándolas. Si se equivoca, se repite la secuencia sin regaño; la nota indica si necesitó intentos extra.
+
+Todas las cartas tienen un botón pequeño **«Saltar»** (excepto la carta de decisión, cuyas dos opciones ya son la salida), `role="dialog"`, foco inicial en la tarjeta y cierre con animación breve que respeta `prefers-reduced-motion`. La capa de minijuego se superpone al escenario 3D y desactiva el dado de tres.js mientras está abierta.
+
+### 7.3 Por qué encaja con el enfoque terapéutico
+
+- **Variedad sin más texto:** el niño cambia de actividad (memoria visual, movimiento, atención visual, elección) sin leer párrafos; las instrucciones son de una línea y los íconos/caras llevan el peso.
+- **Autonomía y consentimiento:** la carta «¿Quieres seguir jugando?» practica decir sí o parar; «Saltar» y «Parar aquí» son opciones legítimas. La Guía registra si saltó o prefirió parar para conversarlo.
+- **Tolerancia al error:** en parejas y Simón el fallo no resta ni bloquea; se reintenta. El dado de retos invita a mover el cuerpo sin exigir destreza.
+- **Puente emocional:** las parejas usan las caras de emociones del proyecto y la carta de decisión usa a Lumi como personaje seguro; el terapeuta recibe notas breves en «Últimos momentos» («Turnos: encontró las 3 parejas…», «Turnos: eligió seguir jugando», etc.).
+- **Técnica:** render HTML nítido sobre el canvas, sin recursos externos; se mantiene el chunk diferido de Turnos y el precache del service worker.

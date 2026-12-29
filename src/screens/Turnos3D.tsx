@@ -6,6 +6,8 @@ import { playVoice, stopVoice } from '../lib/voice'
 import { Lumi } from '../components/Lumi'
 import { EmotionFace } from '../components/EmotionFace'
 import { BreathingModal } from '../components/BreathingModal'
+import { MiniGameOverlay } from '../components/minigames/MiniGameOverlay'
+import type { MiniGameKind } from '../components/minigames/types'
 import { createTurnos3D, type DieWho, type Turnos3DController } from '../lib/turnos3d/engine'
 import './jardin3d.css'
 
@@ -15,11 +17,20 @@ interface Turnos3DProps {
   onOpen2D: () => void
   onCompleted: () => void
   onStrategy: (id: string) => void
+  onNote?: (label: string) => void
 }
 
 const GOAL = 10
 const CHILD_STEPS = [2, 1, 2, 1, 2, 1, 2, 1, 2, 1]
 const LUMI_STEPS = [2, 2, 1, 1, 2, 1, 2, 1, 2, 1]
+
+// Cartas sorpresa después del 1.º, 3.º, 5.º y 7.º turno del niño.
+const TURN_MINIGAMES: Record<number, MiniGameKind> = {
+  1: 'memory',
+  3: 'dice',
+  5: 'choice',
+  7: 'simon',
+}
 
 type Turn = 'child' | 'lumi'
 type Phase =
@@ -87,11 +98,13 @@ export default function Turnos3D({
   onOpen2D,
   onCompleted,
   onStrategy,
+  onNote,
 }: Turnos3DProps) {
   const [childPos, setChildPos] = useState(0)
   const [lumiPos, setLumiPos] = useState(0)
   const [turn, setTurn] = useState<Turn>('child')
   const [phase, setPhase] = useState<Phase>('child-ready')
+  const [activeMini, setActiveMini] = useState<MiniGameKind | null>(null)
   const [childTurn, setChildTurn] = useState(0)
   const [lumiTurn, setLumiTurn] = useState(0)
   const [calmEventDone, setCalmEventDone] = useState(false)
@@ -187,7 +200,10 @@ export default function Turnos3D({
           ? 'cheer'
           : 'happy'
     const interactive =
-      !finishing && roll === null && (phase === 'child-ready' || phase === 'lumi-prompt')
+      !activeMini &&
+      !finishing &&
+      roll === null &&
+      (phase === 'child-ready' || phase === 'lumi-prompt')
     engine.update({
       childPos,
       lumiPos,
@@ -198,7 +214,7 @@ export default function Turnos3D({
       rollValue: roll?.value ?? null,
       rollResult: roll?.stage === 'result',
     })
-  }, [childPos, lumiPos, turn, phase, sceneReady, roll, finishing])
+  }, [childPos, lumiPos, turn, phase, sceneReady, roll, finishing, activeMini])
 
   useEffect(() => {
     if (phase === 'finished') engineRef.current?.celebrate()
@@ -239,8 +255,9 @@ export default function Turnos3D({
   const applyRoll = (who: Turn, value: number) => {
     if (who === 'child') {
       const nextChild = Math.min(GOAL, childPos + value)
+      const nextChildTurn = childTurn + 1
       setChildPos(nextChild)
-      setChildTurn((n) => n + 1)
+      setChildTurn(nextChildTurn)
       setLastMove('child')
       playSfx('tap', settings.sound)
       if (nextChild >= GOAL && lumiPos >= GOAL) {
@@ -252,6 +269,8 @@ export default function Turnos3D({
       } else {
         setTurn('lumi')
         setPhase('lumi-prompt')
+        const mini = TURN_MINIGAMES[nextChildTurn]
+        if (mini) setActiveMini(mini)
       }
     } else {
       const nextLumi = Math.min(GOAL, lumiPos + value)
@@ -348,7 +367,19 @@ export default function Turnos3D({
     setLastMove(null)
     setRoll(null)
     setFinishing(false)
+    setActiveMini(null)
     playSfx('tap', settings.sound)
+  }
+
+  const finishMini = (note: string) => {
+    if (note) onNote?.(`Turnos: ${note}`)
+    setActiveMini(null)
+    playSfx('tap', settings.sound)
+  }
+
+  const stopFromMini = () => {
+    onNote?.('Turnos: prefirió parar aquí por ahora')
+    onHome()
   }
 
   // Callbacks siempre frescos para el motor 3D
@@ -505,6 +536,14 @@ export default function Turnos3D({
                   </button>
                 </div>
               </div>
+            ) : activeMini ? (
+              <MiniGameOverlay
+                kind={activeMini}
+                sound={settings.sound}
+                reducedMotion={reducedMotion}
+                onDone={finishMini}
+                onHome={stopFromMini}
+              />
             ) : phase === 'calm' || phase === 'calm-emotion' ? (
               <div
                 className="t3d-sheet t3d-calm"

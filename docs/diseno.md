@@ -38,6 +38,7 @@ Además pidió que sea **fácil de instalar en la tablet** («que le doy clic y 
 - **Tolerancia a la frustración**: exposición gradual y controlada a pequeñas esperas y contingencias (Lumi se adelanta una vez; la luz roja exige inhibir la respuesta). El error no penaliza: activa una tarjeta de estrategias y permite reintentar.
 - **Regulación emocional**: nombrar la emoción, respirar (tres ciclos guiados) y usar frases de autoapoyo («¡puedo esperar!»).
 - **Respeto de turnos**: el juego convierte el turno en una acción verbalizada y visible («¡Te toca, Lumi!»), con señalización clara y un final cooperativo (nadie pierde; llegan juntos a la colina).
+- **Variedad y autonomía**: en Turnos con Lumi aparecen cartas sorpresa con minijuegos breves sin puntaje (parejas de emociones, dado de retos, Simón de luciérnagas) y una carta que pregunta «¿Quieres seguir jugando?». Se puede saltar un minijuego o parar sin penalización; lo importante es participar y elegir, no rendir.
 - **Conciencia emocional**: seis emociones básicas (alegría, tristeza, enojo, miedo, sorpresa, calma) con personajes-burbuja propios; la autoevaluación admite dos emociones a la vez e intensidad (poquito/bastante/mucho), para validar la ambivalencia.
 - **Encuadre lúdico**: Lumi es un personaje-guía cálido; los mensajes son breves, respetuosos y sin etiquetar («Sentir enojo está bien…»).
 

@@ -199,6 +199,7 @@ export default function App() {
               onOpen2D={() => navigate('turnos')}
               onCompleted={completeTurnos}
               onStrategy={recordStrategy}
+              onNote={(label) => recordEvent('turnos', label)}
             />
           </Suspense>
         )}

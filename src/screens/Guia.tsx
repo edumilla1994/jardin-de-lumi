@@ -91,15 +91,16 @@ const GAME_GUIDES = [
       'Cuando aparece «Turno de Lumi», le dice en voz alta «¡Te toca, Lumi!» y toca el botón o el dado.',
       'Una vez Lumi se adelanta a propósito: aparece una tarjeta de calma con tres opciones (respirar, decir cómo se siente o esperar y seguir). Cualquiera sirve; lo importante es elegir y conversar.',
       'Llegan juntos a la colina: nadie pierde.',
+      'Entre algunos turnos aparece una carta sorpresa con minijuegos breves, sin puntaje ni penalización: parejas de emociones, un dado de retos con movimiento, luciérnagas que repiten un orden y una carta que pregunta «¿Quieres seguir jugando?». Si pide parar, se respeta: puede volver al jardín o seguir cuando quiera. Hay un botón «Saltar» por si prefiere no hacer el minijuego.',
       'Para cerrar, puedes proponerle en voz alta: «Cuando algo no salga como quiero, yo puedo…» y dejar que complete la frase con lo que le ayudó. No hace falta escribirlo: es una idea para conversar.',
     ],
     talk: [
       '¿Qué sentiste cuando Lumi se adelantó?',
       '¿Qué te ayudó a esperar tu turno?',
-      '¿Cómo sabías que ya no era tu turno?',
+      '¿Cuál carta sorpresa te gustó más?',
       '¿Qué puedes decir cuando quieres que te den el turno?',
     ],
-    watch: 'Cuánto le cuesta esperar, si pide el turno con palabras, si mira al otro o solo al botón, qué hace cuando aparece la tarjeta de calma.',
+    watch: 'Cuánto le cuesta esperar, si pide el turno con palabras, si mira al otro o solo al botón, qué hace cuando aparece la tarjeta de calma y cómo responde a las cartas sorpresa (si participa, si pide saltar o parar).',
   },
   {
     id: 'emociones',
