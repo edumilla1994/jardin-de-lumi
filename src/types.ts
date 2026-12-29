@@ -1,4 +1,4 @@
-export type Screen = 'home' | 'turnos' | 'emociones' | 'semaforo' | 'guia'
+export type Screen = 'home' | 'turnos' | 'turnos3d' | 'emociones' | 'semaforo' | 'guia'
 
 export type EmotionId = 'alegria' | 'tristeza' | 'enojo' | 'miedo' | 'sorpresa' | 'calma'
 

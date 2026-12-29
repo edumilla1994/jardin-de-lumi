@@ -4,7 +4,7 @@ import { getAudioContext, unlockAudio } from './audio'
  * Narración pregrabada del Jardín de Lumi con reproducción instantánea.
  *
  * Estrategia:
- * 1. Al cargar la app se descargan todos los MP3 (43 clips, ~1.5 MB) en segundo
+ * 1. Al cargar la app se descargan todos los MP3 (47 clips, ~1.5 MB) en segundo
  *    plano y se guardan como ArrayBuffer en memoria (además quedan en la caché PWA).
  * 2. En el primer toque se desbloquea el AudioContext (gesto del usuario) y se
  *    decodifican todos los clips a AudioBuffer.
@@ -17,6 +17,10 @@ export const VOICE_IDS = [
   'turnos_intro',
   'turnos_calma',
   'turnos_fin',
+  'dado_uno',
+  'dado_dos',
+  'dado_lumi_uno',
+  'dado_lumi_dos',
   'gracias_alegria',
   'gracias_tristeza',
   'gracias_enojo',
@@ -70,6 +74,8 @@ const PRIORIDAD = [
   'calma_exhala',
   'turnos_calma',
   'turnos_fin',
+  'dado_uno',
+  'dado_dos',
   'semaforo_temprano',
   'semaforo_logro',
   'semaforo_fin',

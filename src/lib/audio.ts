@@ -1,4 +1,4 @@
-export type SfxName = 'tap' | 'success' | 'soft' | 'sparkle' | 'retry' | 'whoosh'
+export type SfxName = 'tap' | 'success' | 'soft' | 'sparkle' | 'retry' | 'whoosh' | 'dado'
 
 let audioContext: AudioContext | null = null
 let unlocked = false
@@ -122,6 +122,12 @@ export function playSfx(name: SfxName, enabled: boolean): void {
     case 'whoosh':
       tone(ctx, 261.63, 0, 0.22, 'sine', 0.025)
       tone(ctx, 329.63, 0.12, 0.24, 'sine', 0.025)
+      break
+    case 'dado':
+      tone(ctx, 392, 0, 0.07, 'triangle', 0.026)
+      tone(ctx, 523.25, 0.055, 0.07, 'triangle', 0.024)
+      tone(ctx, 440, 0.11, 0.08, 'triangle', 0.024)
+      tone(ctx, 587.33, 0.17, 0.13, 'sine', 0.028)
       break
   }
 }

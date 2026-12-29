@@ -112,3 +112,7 @@ Objetivo, cómo jugar, preguntas para conversar y qué observar en cada juego; r
 3. Los tres objetivos (turnos, emociones, frustración) se practican y se pueden conversar con las preguntas de la guía.
 4. El resumen de sesión se copia a la nota clínica sin datos personales.
 5. La app no falla sin conexión tras la primera carga y la voz suena natural en español peruano.
+
+## 11. Extensión 3D (experimento)
+
+Se añadió **Turnos con Lumi en 3D** (Three.js en un chunk diferido): un jardín nocturno procedural con un sendero de 10 piedras hasta la colina, cámara que acompaña el avance, un **dado 3D** que se lanza tocándolo y reacciones al tocar a los personajes. Conserva la lógica terapéutica del juego 2D (`CHILD_STEPS`/`LUMI_STEPS`), la tarjeta de calma, las voces (con 4 clips nuevos para el resultado del dado) y el registro en el resumen. Detalle de diseño e implementación en [`turnos3d.md`](turnos3d.md).

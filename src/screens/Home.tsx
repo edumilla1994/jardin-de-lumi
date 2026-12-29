@@ -119,6 +119,17 @@ export function Home({ stats, onStart, onOpenGuide }: HomeProps) {
             <span className="pill__spark" aria-hidden="true">✦</span>
             Luciérnagas: <strong>{stats.fireflies}</strong>
           </span>
+          <button
+            type="button"
+            className="pill pill--3d"
+            onClick={() => onStart('turnos3d')}
+            data-testid="door-turnos3d"
+          >
+            <span className="pill__spark" aria-hidden="true">
+              ✨
+            </span>
+            Turnos en 3D
+          </button>
           <button type="button" className="link-btn" onClick={onOpenGuide}>
             Guía para la terapeuta
           </button>

@@ -460,6 +460,31 @@ ol {
   font-size: 1.12rem;
 }
 
+.pill--3d {
+  cursor: pointer;
+  background: rgba(255, 200, 87, 0.16);
+  border-color: rgba(255, 200, 87, 0.48);
+  color: #ffe7a8;
+  font-family: var(--font-body);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.pill--3d:hover {
+  background: rgba(255, 200, 87, 0.27);
+  border-color: rgba(255, 224, 150, 0.78);
+}
+
+.pill--3d:active {
+  transform: scale(0.97);
+}
+
+.pill--3d .pill__spark {
+  font-size: 0.95rem;
+}
+
 /* ---------- Mascota ---------- */
 
 .lumi-float {

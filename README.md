@@ -6,13 +6,23 @@ Aplicación web tranquila con **tres mini-juegos para niños y niñas de 7 a 10 
 
 | Juego | Qué practica | Cómo |
 |---|---|---|
-| **Turnos con Lumi** | Respetar turnos: esperar el propio, dar el turno al otro y tolerar que el otro avance primero | Dos fichas avanzan por un sendero; cuando Lumi se adelanta aparece una tarjeta de calma (respirar, decir cómo me siento o esperar y seguir) |
+| **Turnos con Lumi** | Respetar turnos: esperar el propio, dar el turno al otro y tolerar que el otro avance primero | Dos fichas avanzan por un sendero; cuando Lumi se adelanta aparece una tarjeta de calma (respirar, decir cómo me siento o esperar y seguir). **También en 3D:** toca el dado para avanzar por un jardín nocturno. |
 | **Detectives de emociones** | Reconocer emociones en otros y nombrar la emoción propia del momento | Seis rondas de caras + historias y, al final, «¿Cómo te sientes TÚ ahora?» con intensidad |
 | **El semáforo de la calma** | Tolerar la espera y la frustración usando estrategias de regulación | Luz roja = esperar; luz verde = tocar. Si se apura, elige una estrategia (respirar, contar hasta 3, decir «¡puedo esperar!») y vuelve a intentarlo |
 
 Siempre disponible: **Rincón de calma** (tres respiraciones guiadas) y **Guía para la terapeuta** con orientaciones, preguntas para conversar, qué observar y un resumen copiable de la sesión.
 
 > Herramienta de apoyo psicoeducativo. No es una prueba psicométrica, no diagnostica ni reemplaza el juicio clínico. Los datos se guardan **solo en la tablet** (almacenamiento local), sin nombres ni envío a internet.
+
+## Turnos con Lumi en 3D (experimental)
+
+Desde el inicio, el botón **«Turnos en 3D»** abre la misma dinámica de turnos en un jardín nocturno en 3D con Three.js (carga diferida: el resto de la app no pesa más).
+
+- **El dado:** en tu turno tocas el dado 3D (o «Lanzar dado»). Gira, se detiene y muestra cuántas piedras avanzas (1 o 2). Lumi también lanza el dado al darle su turno. La secuencia de resultados está calibrada para conservar el recorrido terapéutico del juego 2D: Lumi se adelanta una sola vez y ambos llegan juntos a la colina.
+- **Más interacción:** arrastra sobre el jardín para mirar alrededor (vuelve solo a la vista base); toca a Lumi o al sol para que reaccionen; disfruta de luciérnagas, estanque, flores luminosas, sombras suaves y la bandera de la colina.
+- **Misma voz y calma:** se reutilizan las narraciones de Camila y se añadieron 4 clips para cantar el resultado del dado; la tarjeta de calma, el Rincón de calma y el registro en la Guía funcionan igual que en 2D.
+- **Sin conexión:** todo el 3D es procedural (geometría y texturas dibujadas en canvas), sin modelos ni imágenes externas. Si el dispositivo no puede dibujar WebGL, ofrece volver al jardín.
+- Detalles de diseño y decisiones técnicas en [`docs/turnos3d.md`](docs/turnos3d.md).
 
 ## Capturas
 
@@ -23,6 +33,14 @@ Siempre disponible: **Rincón de calma** (tres respiraciones guiadas) y **Guía 
 | ![Detectives de emociones](docs/capturas/03_emociones.png) | ![El semáforo de la calma](docs/capturas/04_semaforo.png) |
 
 Más detalle de la guía para la terapeuta en [`docs/capturas/05_guia.png`](docs/capturas/05_guia.png) y decisiones de diseño en [`docs/diseno.md`](docs/diseno.md).
+
+| Turnos en 3D | El dado |
+|---|---|
+| ![Turnos en 3D](docs/capturas/06_3d_inicio.png) | ![El dado](docs/capturas/07_3d_dado.png) |
+| **Calma en 3D** | **Llegada a la colina** |
+| ![Calma en 3D](docs/capturas/08_3d_calma.png) | ![Llegada a la colina](docs/capturas/09_3d_final.png) |
+| **Turnos en 3D (vertical)** | **Turnos en 3D (móvil)** |
+| ![Turnos en 3D vertical](docs/capturas/10_3d_vertical.png) | ![Turnos en 3D móvil](docs/capturas/11_3d_movil.png) |
 
 ## Cómo se usa en la tablet
 
@@ -36,9 +54,9 @@ Es una web instalable (PWA): no se descarga de una tienda de aplicaciones.
 
 ## Voz y narración
 
-La voz no depende de las voces del sistema de la tablet: las 43 narraciones están grabadas en MP3 con **Edge TTS**, voz **`es-PE-CamilaNeural`** (femenina, español de Perú, natural), a velocidad `-4 %`. Están en `public/audio/voz/` (~1.5 MB) y las precachea el service worker.
+La voz no depende de las voces del sistema de la tablet: las 47 narraciones están grabadas en MP3 con **Edge TTS**, voz **`es-PE-CamilaNeural`** (femenina, español de Perú, natural), a velocidad `-4 %`. Están en `public/audio/voz/` (~1.5 MB) y las precachea el service worker.
 
-**Reproducción instantánea:** al abrir la app los 43 clips se descargan en segundo plano (con prioridad para los que suenan primero) y, en el primer toque, se decodifican a `AudioBuffer` en memoria. `playVoice()` los reproduce con Web Audio API (`AudioBufferSourceNode`), sin volver a pedir el archivo: latencia medida de **2–5 ms** (~70 ms solo en la primera voz tras el primer toque, que incluye el render). Funciona igual sin conexión una vez cargada; si Web Audio falla, hay un respaldo con `<audio>`.
+**Reproducción instantánea:** al abrir la app los 47 clips se descargan en segundo plano (con prioridad para los que suenan primero) y, en el primer toque, se decodifican a `AudioBuffer` en memoria. `playVoice()` los reproduce con Web Audio API (`AudioBufferSourceNode`), sin volver a pedir el archivo: latencia medida de **2–5 ms** (~70 ms solo en la primera voz tras el primer toque, que incluye el render). Funciona igual sin conexión una vez cargada; si Web Audio falla, hay un respaldo con `<audio>`.
 
 Para regenerarlas o cambiar de voz:
 
@@ -63,13 +81,13 @@ npm run build      # genera dist/ y el service worker PWA
 npm run preview    # sirve la build de producción
 ```
 
-Stack: **React 19 + TypeScript + Vite 8**, `vite-plugin-pwa` (Workbox), Fontsource (Fredoka + Nunito), ilustraciones SVG propias y sonidos sintetizados con Web Audio API.
+Stack: **React 19 + TypeScript + Vite 8**, `vite-plugin-pwa` (Workbox), Fontsource (Fredoka + Nunito), ilustraciones SVG propias, sonidos sintetizados con Web Audio API y **Three.js 0.188** (solo en el chunk diferido de la pantalla 3D).
 
 ### Estructura
 
 ```
 public/
-  audio/voz/            43 narraciones MP3 (Camila, es-PE)
+  audio/voz/            47 narraciones MP3 (Camila, es-PE; incluye 4 del dado)
   icons/                íconos PWA (192, 512, maskable, apple-touch)
   favicon.svg
 scripts/
@@ -78,13 +96,20 @@ scripts/
 src/
   App.tsx               navegación, ajustes y estadísticas locales
   data/                 emociones, rondas, intensidades y estrategias
-  lib/                  audio (Web Audio), voz (MP3), almacenamiento local
+  lib/
+    audio.ts, voice.ts  audio (Web Audio) y voz (MP3)
+    storage.ts          almacenamiento local
+    turnos3d/           motor 3D (Three.js): escena, sendero, personajes, dado
   components/           Lumi, EmotionFace, fondo, barra superior, respiración
-  screens/              Home, Turnos, Emociones, Semaforo, Guia
+  screens/
+    Home, Turnos, Emociones, Semaforo, Guia
+    Turnos3D.tsx        juego de turnos en 3D (carga diferida)
+    turnos3d.css        estilos del visor 3D y sus tarjetas
   styles.css            sistema visual completo y responsive
 docs/
   diseno.md             decisiones de diseño y enfoque terapéutico
-  capturas/             capturas de la app
+  turnos3d.md           diseño e implementación de la versión 3D con dado
+  capturas/             capturas de la app (2D y 3D)
 ```
 
 ### Pruebas realizadas
@@ -95,6 +120,7 @@ docs/
 - Prueba de latencia de voz: 43 MP3 descargados una sola vez al cargar; primera voz ~70 ms; voces siguientes **2–5 ms** desde memoria; reproducción verificada **sin conexión** (offline) usando `AudioBuffer`, sin fallback HTML.
 - Simulación de tablet con toque real: **Android tablet** (Chromium 800×1280 y 1280×800, `has_touch`) y **iPad** (WebKit 810×1080 y 1080×810): sin desbordes horizontales en inicio, turnos, emociones, semáforo y guía. En Chromium con toque, el `AudioContext` queda `running` y la voz suena desde el primer toque; el desbloqueo se intenta en `pointerdown`, `touchstart`, `touchend`, `click` y directamente en los `onClick` (navegación, sonidos y prueba de audio).
 - Botón **«Probar sonido y voz»** en la guía y verificación de interruptores de Sonido/Voz.
+- **Turnos en 3D**: flujo E2E completo en 1024×768 y 768×1024 (con toque real sobre el dado 3D y sobre los botones), tarjeta de calma resuelta por «nombrar emoción» y por «esperar y seguir», reinicio y llegada a la colina; móvil 390×844 sin desbordes horizontales; `prefers-reduced-motion` (dado sin giro rápido); arrastrar para orbitar y volver a la vista base; tocar personajes; sin errores de consola. Build de producción con Three.js en chunk diferido.
 
 ## Despliegue en Vercel
 
@@ -120,4 +146,4 @@ vercel git connect  # auto-deploy en cada push a main
 - Tipografías: **Fredoka** y **Nunito** vía Fontsource (SIL Open Font License 1.1).
 - Personajes, ilustraciones y fondo: SVG originales de este proyecto.
 - Narración: generada con **Edge TTS** (voces neuronales de Microsoft; `es-PE-CamilaNeural`).
-- Librerías: React, Vite, vite-plugin-pwa (MIT).
+- Librerías: React, Vite, vite-plugin-pwa (MIT); Three.js y su `RoundedBoxGeometry` (MIT) solo en la pantalla 3D.

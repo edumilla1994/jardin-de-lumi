@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import type { AppSettings, EmotionId, Intensity, Screen, SelfCheck, StoredState } from './types'
 import { EMOTIONS } from './data/emotions'
 import { INTENSITY_LABEL } from './data/rounds'
@@ -13,6 +13,9 @@ import { Turnos } from './screens/Turnos'
 import { Emociones } from './screens/Emociones'
 import { Semaforo } from './screens/Semaforo'
 import { Guia } from './screens/Guia'
+
+// La pantalla 3D (Three.js) se carga solo cuando se abre: el resto de la app sigue liviana.
+const Turnos3D = lazy(() => import('./screens/Turnos3D'))
 
 function appendEvent(stats: StoredState['stats'], game: 'turnos' | 'emociones' | 'semaforo' | 'calma', label: string) {
   return [...stats.events, newEvent(game, label)].slice(-25)
@@ -164,6 +167,22 @@ export default function App() {
             onCompleted={completeTurnos}
             onStrategy={recordStrategy}
           />
+        )}
+        {screen === 'turnos3d' && (
+          <Suspense
+            fallback={
+              <div className="t3d-suspense" role="status">
+                Preparando el jardín en 3D…
+              </div>
+            }
+          >
+            <Turnos3D
+              settings={settings}
+              onHome={() => navigate('home')}
+              onCompleted={completeTurnos}
+              onStrategy={recordStrategy}
+            />
+          </Suspense>
         )}
         {screen === 'emociones' && (
           <Emociones
