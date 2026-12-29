@@ -170,6 +170,85 @@ function drawDieHint(
   ctx.fillText('Toca el dado', w / 2 + h * 0.16, h * 0.53)
 }
 
+function drawRing(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const cx = w / 2
+  const cy = h / 2
+  const g = ctx.createRadialGradient(cx, cy, w * 0.3, cx, cy, w * 0.5)
+  g.addColorStop(0, 'rgba(255,255,255,0)')
+  g.addColorStop(0.55, 'rgba(255,255,255,0.95)')
+  g.addColorStop(0.8, 'rgba(255,255,255,0.35)')
+  g.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.arc(cx, cy, w * 0.5, 0, Math.PI * 2)
+  ctx.fill()
+}
+
+function drawPetal(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.save()
+  ctx.translate(w / 2, h / 2)
+  ctx.rotate(-0.5)
+  const g = ctx.createLinearGradient(0, -h * 0.42, 0, h * 0.42)
+  g.addColorStop(0, 'rgba(255,255,255,1)')
+  g.addColorStop(0.55, 'rgba(255,255,255,0.96)')
+  g.addColorStop(1, 'rgba(255,255,255,0.82)')
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.moveTo(0, -h * 0.43)
+  ctx.bezierCurveTo(w * 0.34, -h * 0.28, w * 0.37, h * 0.12, 0, h * 0.4)
+  ctx.bezierCurveTo(-w * 0.37, h * 0.12, -w * 0.34, -h * 0.28, 0, -h * 0.43)
+  ctx.closePath()
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(180,150,160,0.35)'
+  ctx.lineWidth = 2.5
+  ctx.beginPath()
+  ctx.moveTo(0, -h * 0.32)
+  ctx.quadraticCurveTo(w * 0.05, 0, 0, h * 0.34)
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawFlare(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const cx = w / 2
+  const cy = h / 2
+  const streak = (sx: number, sy: number, alpha: number) => {
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.scale(sx, sy)
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.5)
+    g.addColorStop(0, `rgba(255,255,255,${alpha})`)
+    g.addColorStop(0.35, `rgba(255,255,255,${alpha * 0.55})`)
+    g.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.arc(0, 0, w * 0.5, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
+  streak(1, 0.085, 0.95)
+  streak(0.085, 1, 0.95)
+  streak(0.55, 0.55, 0.5)
+}
+
+function drawPlus(ctx: CanvasRenderingContext2D, w: number, h: number, label: string) {
+  ctx.font = `700 ${w * 0.62}px Fredoka, Nunito, "Segoe UI", sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = w * 0.09
+  ctx.strokeStyle = 'rgba(17, 48, 43, 0.92)'
+  ctx.strokeText(label, w / 2, h * 0.54)
+  ctx.lineWidth = w * 0.032
+  ctx.strokeStyle = '#fff6e0'
+  ctx.strokeText(label, w / 2, h * 0.54)
+  const fill = ctx.createLinearGradient(0, h * 0.22, 0, h * 0.82)
+  fill.addColorStop(0, '#fff3b8')
+  fill.addColorStop(0.55, '#ffd166')
+  fill.addColorStop(1, '#ff9d6c')
+  ctx.fillStyle = fill
+  ctx.fillText(label, w / 2, h * 0.54)
+}
+
 function drawMoon(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const gradient = ctx.createRadialGradient(w * 0.38, h * 0.35, w * 0.05, w * 0.5, h * 0.5, w * 0.62)
   gradient.addColorStop(0, '#fffdf2')
@@ -203,6 +282,11 @@ export interface TextureSet {
   childLabel: THREE.CanvasTexture
   lumiLabel: THREE.CanvasTexture
   dieHint: THREE.CanvasTexture
+  petal: THREE.CanvasTexture
+  ring: THREE.CanvasTexture
+  flare: THREE.CanvasTexture
+  plusOne: THREE.CanvasTexture
+  plusTwo: THREE.CanvasTexture
   refreshLabels: () => void
   dispose: () => void
 }
@@ -317,6 +401,15 @@ export function createTextureSet(maxAnisotropy = 4): TextureSet {
   )
 
   const dieHint = register(createCanvasTexture(512, 160, drawDieHint, anisotropy))
+  const petal = register(createCanvasTexture(128, 128, drawPetal, anisotropy))
+  const ring = register(createCanvasTexture(256, 256, drawRing, anisotropy))
+  const flare = register(createCanvasTexture(256, 256, drawFlare, anisotropy))
+  const plusOne = register(
+    createCanvasTexture(256, 256, (ctx, w, h) => drawPlus(ctx, w, h, '+1'), anisotropy),
+  )
+  const plusTwo = register(
+    createCanvasTexture(256, 256, (ctx, w, h) => drawPlus(ctx, w, h, '+2'), anisotropy),
+  )
 
   return {
     glow,
@@ -327,6 +420,11 @@ export function createTextureSet(maxAnisotropy = 4): TextureSet {
     childLabel,
     lumiLabel,
     dieHint,
+    petal,
+    ring,
+    flare,
+    plusOne,
+    plusTwo,
     refreshLabels: () => {
       for (const redraw of redraws) redraw()
     },

@@ -87,8 +87,8 @@ const GAME_GUIDES = [
     title: 'Turnos con Lumi',
     goal: 'Respetar turnos: esperar el propio, entregar el turno al otro y tolerar que el otro avance primero.',
     how: [
-      'Empiezan en la primera piedra. En su turno, el niño toca «Avanzar» (o, en la versión 3D, toca el dado para ver cuántas piedras avanza).',
-      'Cuando aparece «Turno de Lumi», le dice en voz alta «¡Te toca, Lumi!» y toca el botón.',
+      'Empiezan en la primera piedra. En su turno, el niño toca el dado (o «Lanzar dado») para ver cuántas piedras avanza. La versión ilustrada (enlace «Modo 2D») tiene la misma dinámica con botón «Avanzar».',
+      'Cuando aparece «Turno de Lumi», le dice en voz alta «¡Te toca, Lumi!» y toca el botón o el dado.',
       'Una vez Lumi se adelanta a propósito: aparece una tarjeta de calma con tres opciones (respirar, decir cómo se siente o esperar y seguir). Cualquiera sirve; lo importante es elegir y conversar.',
       'Llegan juntos a la colina: nadie pierde.',
     ],

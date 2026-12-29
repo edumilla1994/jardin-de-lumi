@@ -20,6 +20,13 @@ export interface Scenery {
   update: (time: number, dt: number, reducedMotion: boolean) => void
   setReached: (maxReached: number, poppedIndex?: number | null) => void
   setPixelRatio: (pixelRatio: number) => void
+  interactive: {
+    pond: THREE.Object3D
+    mushrooms: THREE.Object3D[]
+    ground: THREE.Object3D
+  }
+  rippleAt: (worldPoint: THREE.Vector3) => void
+  bounceMushroom: (object: THREE.Object3D) => void
 }
 
 interface StoneVisual {
@@ -74,11 +81,11 @@ function createSky(): THREE.Mesh {
 
         // Resplandor cálido muy fino pegado al horizonte (atardecer que se va)
         float band = pow(1.0 - h, 14.0);
-        col += uWarm * (0.045 * band);
+        col += uWarm * (0.035 * band);
 
         // Halo suave alrededor de la luna
         float moonGlow = pow(max(dot(normalize(dir), uMoonDir), 0.0), 34.0);
-        col += uWarm * (0.24 * moonGlow * smoothstep(0.0, 0.1, dir.y));
+        col += uWarm * (0.16 * moonGlow * smoothstep(0.0, 0.1, dir.y));
 
         float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
         col += (n - 0.5) / 255.0;
@@ -179,13 +186,13 @@ function createStars(rng: () => number): StarField {
   return { material, points }
 }
 
-function createMoon(scene: THREE.Scene, textures: TextureSet): void {
+function createMoon(scene: THREE.Scene, textures: TextureSet): { flareMat: THREE.SpriteMaterial } {
   const moonMat = new THREE.MeshBasicMaterial({
     map: textures.moon,
     fog: false,
     toneMapped: false,
   })
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(4.2, 32, 24), moonMat)
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(4.2, 40, 28), moonMat)
   moon.position.copy(MOON_POSITION)
   moon.rotation.y = -0.6
   scene.add(moon)
@@ -207,8 +214,26 @@ function createMoon(scene: THREE.Scene, textures: TextureSet): void {
     sprite.renderOrder = -8
     scene.add(sprite)
   }
-  halo(42, 0.46, 0xffd08a)
-  halo(16, 0.5, 0xffecc0)
+  halo(42, 0.36, 0xffd08a)
+  halo(16, 0.42, 0xffecc0)
+
+  // Destello en cruz de la luna
+  const flareMat = new THREE.SpriteMaterial({
+    map: textures.flare,
+    color: 0xfff1cc,
+    transparent: true,
+    opacity: 0.3,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+    fog: false,
+  })
+  const flare = new THREE.Sprite(flareMat)
+  flare.position.copy(MOON_POSITION)
+  flare.scale.set(20, 20, 1)
+  flare.material.rotation = 0.2
+  flare.renderOrder = -7
+  scene.add(flare)
 
   // Colinas lejanas en silueta
   const hills: Array<[number, number, number, number, number, number, string]> = [
@@ -225,6 +250,7 @@ function createMoon(scene: THREE.Scene, textures: TextureSet): void {
     hill.scale.set(sx, sy, sz)
     scene.add(hill)
   }
+  return { flareMat }
 }
 
 interface CloudHandle {
@@ -725,7 +751,20 @@ function createLeafClusters(
   return sway
 }
 
-function createMushrooms(scene: THREE.Scene, rng: () => number): void {
+interface MushroomVisual {
+  group: THREE.Group
+  capMesh: THREE.Mesh
+  baseY: number
+  baseScale: number
+  bounce: number
+}
+
+function createMushrooms(
+  scene: THREE.Scene,
+  rng: () => number,
+): { visuals: MushroomVisual[]; caps: THREE.Mesh[] } {
+  const visuals: MushroomVisual[] = []
+  const caps: THREE.Mesh[] = []
   const stemGeo = new THREE.CylinderGeometry(0.13, 0.2, 0.58, 10)
   stemGeo.translate(0, 0.29, 0)
   const capGeo = new THREE.SphereGeometry(0.44, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2)
@@ -784,11 +823,8 @@ function createMushrooms(scene: THREE.Scene, rng: () => number): void {
 
   placements.forEach((placement, index) => {
     const group = new THREE.Group()
-    group.position.set(
-      placement.x,
-      terrainHeight(placement.x, placement.z) - 0.02,
-      placement.z,
-    )
+    const baseY = terrainHeight(placement.x, placement.z) - 0.02
+    group.position.set(placement.x, baseY, placement.z)
     group.rotation.y = rng() * Math.PI * 2
     group.scale.setScalar(placement.scale)
 
@@ -809,7 +845,16 @@ function createMushrooms(scene: THREE.Scene, rng: () => number): void {
       group.add(spot)
     }
     scene.add(group)
+    visuals.push({
+      group,
+      capMesh,
+      baseY,
+      baseScale: placement.scale,
+      bounce: 0,
+    })
+    caps.push(capMesh)
   })
+  return { visuals, caps }
 }
 
 interface FlowerHandle {
@@ -1092,17 +1137,27 @@ function createReeds(scene: THREE.Scene, rng: () => number): void {
 
 interface PondHandle {
   material: THREE.ShaderMaterial
+  water: THREE.Mesh
+  triggerRipple: (worldPoint: THREE.Vector3) => void
+  update: (time: number, dt: number, reducedMotion: boolean) => void
 }
 
+const RIPPLE_SLOTS = 5
+
 function createPond(scene: THREE.Scene, textures: TextureSet, rng: () => number): PondHandle {
-  const geo = new THREE.CircleGeometry(1, 48)
+  const geo = new THREE.CircleGeometry(1, 56)
   geo.rotateX(-Math.PI / 2)
+  const rippleSlots = Array.from(
+    { length: RIPPLE_SLOTS },
+    () => new THREE.Vector4(0.5, 0.5, -100, 0),
+  )
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
       uDeep: { value: new THREE.Color(COLORS.pondDeep) },
       uLight: { value: new THREE.Color(COLORS.pondLight) },
       uSpark: { value: new THREE.Color(COLORS.pondSpark) },
+      uRipples: { value: rippleSlots },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -1116,6 +1171,7 @@ function createPond(scene: THREE.Scene, textures: TextureSet, rng: () => number)
       uniform vec3 uDeep;
       uniform vec3 uLight;
       uniform vec3 uSpark;
+      uniform vec4 uRipples[5];
       varying vec2 vUv;
       void main() {
         vec2 p = vUv - 0.5;
@@ -1126,6 +1182,22 @@ function createPond(scene: THREE.Scene, textures: TextureSet, rng: () => number)
         col += uSpark * glint * (0.15 * (1.0 - r * 0.6));
         float streak = smoothstep(0.22, 0.0, abs(p.x + p.y * 0.35)) * smoothstep(0.55, 0.05, abs(p.y + 0.18));
         col += uSpark * streak * 0.11 * (0.65 + 0.35 * sin(uTime * 1.7));
+
+        // Ondas circulares al tocar el estanque
+        for (int i = 0; i < 5; i++) {
+          vec4 rp = uRipples[i];
+          float age = uTime - rp.z;
+          if (age > 0.0 && age < 2.8 && rp.w > 0.0) {
+            vec2 d = (p - rp.xy) * vec2(1.35, 1.0);
+            float dist = length(d);
+            float radius = age * 0.14;
+            float band = smoothstep(0.045, 0.0, abs(dist - radius));
+            float fade = 1.0 - age / 2.8;
+            col += uSpark * band * fade * 0.95 * rp.w;
+            col += uSpark * smoothstep(0.02, 0.0, dist) * fade * fade * 0.25 * rp.w;
+          }
+        }
+
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -1192,39 +1264,553 @@ function createPond(scene: THREE.Scene, textures: TextureSet, rng: () => number)
     }
   }
 
-  return { material }
+  // Farolitos de loto flotando en el agua
+  interface Lotus {
+    group: THREE.Group
+    baseY: number
+    phase: number
+    glowMat: THREE.SpriteMaterial
+  }
+  const lotuses: Lotus[] = []
+  const lotusPetalGeo = new THREE.SphereGeometry(1, 12, 8)
+  const lotusCenterGeo = new THREE.SphereGeometry(0.075, 12, 10)
+  const lotusMats = [C.cream, C.lavender, C.coral].map(
+    (color) =>
+      new THREE.MeshStandardMaterial({
+        color,
+        emissive: new THREE.Color(color),
+        emissiveIntensity: 0.62,
+        roughness: 0.5,
+      }),
+  )
+  const lotusCenterMat = new THREE.MeshBasicMaterial({ color: 0xfff0b0, toneMapped: false })
+  const lotusDefs: Array<[number, number, number]> = [
+    [0.04, 0.2, 0],
+    [0.4, -0.08, 1],
+    [-0.28, -0.2, 2],
+  ]
+  for (const [u, v, matIndex] of lotusDefs) {
+    const group = new THREE.Group()
+    const baseY = POND_LEVEL + 0.1
+    group.position.set(POND.x + u * POND.rx, baseY, POND.z + v * POND.rz)
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2
+      const petal = new THREE.Mesh(lotusPetalGeo, lotusMats[matIndex])
+      petal.scale.set(0.15, 0.05, 0.085)
+      petal.position.set(Math.cos(angle) * 0.13, 0.025, Math.sin(angle) * 0.13)
+      petal.rotation.y = -angle
+      group.add(petal)
+    }
+    for (let i = 0; i < 5; i++) {
+      const angle = (i / 5) * Math.PI * 2 + 0.3
+      const petal = new THREE.Mesh(lotusPetalGeo, lotusMats[matIndex])
+      petal.scale.set(0.085, 0.06, 0.05)
+      petal.position.set(Math.cos(angle) * 0.065, 0.08, Math.sin(angle) * 0.065)
+      petal.rotation.y = -angle
+      group.add(petal)
+    }
+    const center = new THREE.Mesh(lotusCenterGeo, lotusCenterMat)
+    center.position.y = 0.1
+    group.add(center)
+    const glowMat = new THREE.SpriteMaterial({
+      map: textures.glow,
+      color: 0xffd98a,
+      transparent: true,
+      opacity: 0.46,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+      fog: false,
+    })
+    const glow = new THREE.Sprite(glowMat)
+    glow.position.y = 0.13
+    glow.scale.set(1.0, 1.0, 1)
+    group.add(glow)
+    scene.add(group)
+    lotuses.push({ group, baseY, phase: rng() * Math.PI * 2, glowMat })
+  }
+
+  let clock = 0
+  let nextRipple = 0
+
+  const triggerRipple = (worldPoint: THREE.Vector3) => {
+    const u = ((worldPoint.x - POND.x) / (POND.rx * 0.97)) * 0.5 + 0.5
+    const v = ((worldPoint.z - POND.z) / (POND.rz * 0.97)) * 0.5 + 0.5
+    const cu = Math.min(0.92, Math.max(0.08, u)) - 0.5
+    const cv = Math.min(0.92, Math.max(0.08, v)) - 0.5
+    const slot = rippleSlots[nextRipple % RIPPLE_SLOTS]
+    slot.set(cu, cv, clock, 1)
+    nextRipple++
+  }
+
+  const update = (time: number, _dt: number, reducedMotion: boolean) => {
+    clock = time
+    material.uniforms.uTime.value = time
+    const t = reducedMotion ? 0 : time
+    for (const lotus of lotuses) {
+      lotus.group.position.y = lotus.baseY + Math.sin(t * 1.3 + lotus.phase) * 0.022
+      lotus.group.rotation.y = t * 0.18 + lotus.phase
+      lotus.glowMat.opacity = 0.4 + 0.12 * Math.sin(t * 2.1 + lotus.phase)
+    }
+  }
+
+  return { material, water, triggerRipple, update }
+}
+
+interface AuroraHandle {
+  update: (time: number) => void
+}
+
+function createAurora(scene: THREE.Scene): AuroraHandle {
+  const materials: THREE.ShaderMaterial[] = []
+  const addRibbon = (
+    width: number,
+    height: number,
+    position: [number, number, number],
+    rotationY: number,
+    colors: [string, string, string],
+    strength: number,
+  ) => {
+    const geometry = new THREE.PlaneGeometry(width, height, 48, 6)
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      fog: false,
+      uniforms: {
+        uTime: { value: 0 },
+        uColorA: { value: new THREE.Color(colors[0]) },
+        uColorB: { value: new THREE.Color(colors[1]) },
+        uColorC: { value: new THREE.Color(colors[2]) },
+        uStrength: { value: strength },
+      },
+      vertexShader: /* glsl */ `
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          p.y += sin(position.x * 0.11 + uTime * 0.32) * 1.15;
+          p.z += sin(position.x * 0.07 + uTime * 0.22 + position.y * 0.25) * 1.5;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform vec3 uColorA;
+        uniform vec3 uColorB;
+        uniform vec3 uColorC;
+        uniform float uStrength;
+        varying vec2 vUv;
+        void main() {
+          float edge = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
+          float curtain = 0.5 + 0.5 * sin(vUv.x * 46.0 + sin(uTime * 0.5 + vUv.x * 7.0) * 2.4 + uTime * 0.35);
+          float rays = mix(0.35, 1.0, curtain * curtain);
+          float vertical = smoothstep(0.0, 0.1, vUv.y) * pow(1.0 - vUv.y, 1.5);
+          vec3 col = mix(uColorA, uColorB, smoothstep(0.0, 0.6, vUv.x));
+          col = mix(col, uColorC, vUv.y);
+          float alpha = edge * vertical * rays * uStrength;
+          gl_FragColor = vec4(col, alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+    })
+    materials.push(material)
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.position.set(position[0], position[1], position[2])
+    mesh.rotation.y = rotationY
+    mesh.renderOrder = -6
+    mesh.frustumCulled = false
+    scene.add(mesh)
+  }
+  addRibbon(95, 18, [2, 12.6, -97], 0, ['#34d399', '#22d3ee', '#a78bfa'], 0.6)
+  addRibbon(70, 13, [-22, 11, -91], 0.22, ['#22d3ee', '#60a5fa', '#c084fc'], 0.36)
+  return {
+    update: (time: number) => {
+      for (const material of materials) material.uniforms.uTime.value = time
+    },
+  }
+}
+
+function createShootingStars(
+  scene: THREE.Scene,
+  textures: TextureSet,
+): { update: (time: number) => void } {
+  const geometry = new THREE.PlaneGeometry(6.5, 0.5)
+  const defs: Array<{
+    start: [number, number, number]
+    end: [number, number, number]
+    period: number
+    offset: number
+  }> = [
+    { start: [26, 17.5, -92], end: [-16, 12.8, -92], period: 9.5, offset: 2.4 },
+    { start: [-30, 16, -95], end: [10, 12.4, -95], period: 13, offset: 8 },
+  ]
+  const items = defs.map((def) => {
+    const material = new THREE.MeshBasicMaterial({
+      map: textures.glow,
+      color: 0xfff4d6,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+      fog: false,
+    })
+    const mesh = new THREE.Mesh(geometry, material)
+    const start = new THREE.Vector3(def.start[0], def.start[1], def.start[2])
+    const end = new THREE.Vector3(def.end[0], def.end[1], def.end[2])
+    mesh.rotation.z = Math.atan2(end.y - start.y, end.x - start.x)
+    mesh.visible = false
+    mesh.renderOrder = -5
+    mesh.frustumCulled = false
+    scene.add(mesh)
+    return { mesh, material, start, end, period: def.period, offset: def.offset }
+  })
+  return {
+    update: (time: number) => {
+      for (const star of items) {
+        const cycle = (time + star.offset) % star.period
+        if (cycle < 0.85) {
+          const k = cycle / 0.85
+          star.mesh.visible = true
+          star.mesh.position.lerpVectors(star.start, star.end, k)
+          star.material.opacity = Math.sin(Math.PI * k) * 0.95
+        } else {
+          star.mesh.visible = false
+        }
+      }
+    },
+  }
+}
+
+interface TreeHandle {
+  update: (time: number) => void
+}
+
+function createHillTree(
+  scene: THREE.Scene,
+  textures: TextureSet,
+  rng: () => number,
+): TreeHandle {
+  const end = pathFrameAt(1)
+  const x = end.point.x + end.right.x * 2.35 + end.tangent.x * 1.05
+  const z = end.point.z + end.right.z * 2.35 + end.tangent.z * 1.05
+  const group = new THREE.Group()
+  group.position.set(x, terrainHeight(x, z) - 0.06, z)
+  group.scale.setScalar(0.9)
+
+  const trunkMat = new THREE.MeshStandardMaterial({
+    color: 0x1d4038,
+    roughness: 0.92,
+    emissive: new THREE.Color(0x0c2621),
+    emissiveIntensity: 0.25,
+  })
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.56, 3.3, 9), trunkMat)
+  trunk.position.y = 1.65
+  trunk.castShadow = true
+  group.add(trunk)
+
+  const branches: Array<[number, number, number, number]> = [
+    [0.55, 0.3, 2.5, 1.5],
+    [-0.6, 2.2, 2.7, 1.4],
+    [0.3, -1.4, 3.0, 1.2],
+  ]
+  for (const [tilt, yaw, y, length] of branches) {
+    const pivot = new THREE.Group()
+    pivot.position.y = y
+    pivot.rotation.z = tilt
+    pivot.rotation.y = yaw
+    const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.16, length, 7), trunkMat)
+    branch.position.y = length / 2
+    branch.castShadow = true
+    pivot.add(branch)
+    group.add(pivot)
+  }
+
+  const blobGeo = new THREE.IcosahedronGeometry(1, 1)
+  const blobMats = [0x16493f, 0x1d5a4a, 0x266b56, 0x1a5145].map(
+    (color) =>
+      new THREE.MeshStandardMaterial({
+        color,
+        emissive: new THREE.Color(color),
+        emissiveIntensity: 0.1,
+        roughness: 1,
+        flatShading: true,
+      }),
+  )
+  const blobs: Array<[number, number, number, number]> = [
+    [0, 4.3, 0, 1.85],
+    [-1.4, 3.7, 0.25, 1.18],
+    [1.32, 3.85, -0.2, 1.22],
+    [0.36, 5.4, 0.1, 1.15],
+    [-0.55, 5.0, -0.45, 1.05],
+  ]
+  for (const [bx, by, bz, radius] of blobs) {
+    const blob = new THREE.Mesh(blobGeo, blobMats[Math.floor(rng() * blobMats.length)])
+    blob.position.set(bx, by, bz)
+    blob.scale.set(radius, radius * 0.86, radius)
+    blob.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI)
+    blob.castShadow = true
+    group.add(blob)
+  }
+
+  // Flores-luciérnaga colgando de la copa
+  const glowMats: THREE.SpriteMaterial[] = []
+  const blossomGeo = new THREE.SphereGeometry(0.105, 12, 10)
+  const blossomPalette = [C.sun, C.mint, C.coral, C.lavender, C.sunPale]
+  for (let i = 0; i < 14; i++) {
+    const blob = blobs[i % blobs.length]
+    const theta = rng() * Math.PI * 2
+    const v = rng() * 1.3 - 0.35
+    const h = Math.sqrt(Math.max(0.05, 1 - v * v))
+    const radius = blob[3] * 0.86
+    const px = blob[0] + Math.cos(theta) * h * radius
+    const py = blob[1] + v * radius * 0.86
+    const pz = blob[2] + Math.sin(theta) * h * radius
+    const color = blossomPalette[i % blossomPalette.length]
+    const blossom = new THREE.Mesh(
+      blossomGeo,
+      new THREE.MeshBasicMaterial({ color, toneMapped: false }),
+    )
+    blossom.position.set(px, py, pz)
+    group.add(blossom)
+    const glowMat = new THREE.SpriteMaterial({
+      map: textures.glow,
+      color,
+      transparent: true,
+      opacity: 0.5,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+      fog: false,
+    })
+    const glow = new THREE.Sprite(glowMat)
+    glow.position.set(px, py, pz)
+    glow.scale.set(0.95, 0.95, 1)
+    group.add(glow)
+    glowMats.push(glowMat)
+  }
+
+  scene.add(group)
+  return {
+    update: (time: number) => {
+      for (let i = 0; i < glowMats.length; i++) {
+        glowMats[i].opacity = 0.42 + 0.16 * Math.sin(time * 1.7 + i * 1.3)
+      }
+    },
+  }
+}
+
+function createStoneLanterns(
+  scene: THREE.Scene,
+  textures: TextureSet,
+  rng: () => number,
+): { update: (time: number) => void } {
+  const defs: Array<[number, 1 | -1]> = [
+    [0.15, 1],
+    [0.33, -1],
+    [0.52, 1],
+    [0.7, -1],
+    [0.88, 1],
+  ]
+  const woodMat = new THREE.MeshStandardMaterial({
+    color: 0x22453c,
+    roughness: 0.85,
+    emissive: new THREE.Color(0x0e2a24),
+    emissiveIntensity: 0.3,
+  })
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe8b0, toneMapped: false })
+  const capMat = new THREE.MeshStandardMaterial({
+    color: 0x1a3a33,
+    roughness: 0.8,
+    flatShading: true,
+  })
+  const postGeo = new THREE.CylinderGeometry(0.06, 0.085, 1.25, 7)
+  postGeo.translate(0, 0.625, 0)
+  const bulbGeo = new THREE.SphereGeometry(0.17, 16, 12)
+  const capGeo = new THREE.ConeGeometry(0.25, 0.16, 6)
+  const groundGeo = new THREE.CircleGeometry(1.15, 24)
+  groundGeo.rotateX(-Math.PI / 2)
+  const glows: Array<{ halo: THREE.SpriteMaterial; ground: THREE.MeshBasicMaterial; phase: number }> = []
+
+  for (const [t, side] of defs) {
+    const p = pointBesidePath(t, 1.55, side)
+    if (pondDistance(p.x, p.z) < 1.2 || distanceToStones(p.x, p.z) < 1.35) continue
+    const group = new THREE.Group()
+    group.position.set(p.x, terrainHeight(p.x, p.z), p.z)
+    const post = new THREE.Mesh(postGeo, woodMat)
+    post.castShadow = true
+    group.add(post)
+    const bulb = new THREE.Mesh(bulbGeo, bulbMat)
+    bulb.position.y = 1.28
+    group.add(bulb)
+    const cap = new THREE.Mesh(capGeo, capMat)
+    cap.position.y = 1.47
+    cap.castShadow = true
+    group.add(cap)
+
+    const haloMat = new THREE.SpriteMaterial({
+      map: textures.glow,
+      color: 0xffc857,
+      transparent: true,
+      opacity: 0.5,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+      fog: false,
+    })
+    const halo = new THREE.Sprite(haloMat)
+    halo.position.y = 1.3
+    halo.scale.set(1.8, 1.8, 1)
+    group.add(halo)
+
+    const groundMat = new THREE.MeshBasicMaterial({
+      map: textures.glow,
+      color: 0xffc857,
+      transparent: true,
+      opacity: 0.2,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+      fog: false,
+    })
+    const ground = new THREE.Mesh(groundGeo, groundMat)
+    ground.position.y = 0.06
+    ground.renderOrder = 1
+    group.add(ground)
+
+    scene.add(group)
+    glows.push({ halo: haloMat, ground: groundMat, phase: rng() * Math.PI * 2 })
+  }
+  return {
+    update: (time: number) => {
+      for (const glow of glows) {
+        glow.halo.opacity = 0.44 + 0.09 * Math.sin(time * 1.8 + glow.phase)
+        glow.ground.opacity = 0.17 + 0.05 * Math.sin(time * 1.4 + glow.phase)
+      }
+    },
+  }
+}
+
+interface PetalHandle {
+  update: (time: number, dt: number, reducedMotion: boolean) => void
+}
+
+function createPetals(
+  scene: THREE.Scene,
+  textures: TextureSet,
+  rng: () => number,
+): PetalHandle {
+  const count = 72
+  const positions = new Float32Array(count * 3)
+  const colors = new Float32Array(count * 3)
+  const baseX = new Float32Array(count)
+  const baseZ = new Float32Array(count)
+  const groundY = new Float32Array(count)
+  const speeds = new Float32Array(count)
+  const phases = new Float32Array(count)
+  const palette = ['#ffc6d9', '#fff1c9', '#d7c4ff', '#bff0df', '#ffd9c2'].map(
+    (hex) => new THREE.Color(hex),
+  )
+  const color = new THREE.Color()
+  for (let i = 0; i < count; i++) {
+    const t = rng()
+    const frame = pathFrameAt(t)
+    const side = rng() < 0.5 ? -1 : 1
+    const offset = randRange(rng, 0.6, 7.5)
+    const x = frame.point.x + frame.right.x * offset * side
+    const z = frame.point.z + frame.right.z * offset * side
+    const gy = terrainHeight(x, z)
+    baseX[i] = x
+    baseZ[i] = z
+    groundY[i] = gy
+    speeds[i] = randRange(rng, 0.45, 0.95)
+    phases[i] = rng() * Math.PI * 2
+    positions[i * 3] = x
+    positions[i * 3 + 1] = gy + randRange(rng, 0.8, 7.5)
+    positions[i * 3 + 2] = z
+    color.copy(palette[i % palette.length]).multiplyScalar(randRange(rng, 0.82, 1.05))
+    colors[i * 3] = color.r
+    colors[i * 3 + 1] = color.g
+    colors[i * 3 + 2] = color.b
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+  const material = new THREE.PointsMaterial({
+    map: textures.petal,
+    size: 0.36,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.92,
+    alphaTest: 0.03,
+    depthWrite: false,
+    vertexColors: true,
+    toneMapped: false,
+    fog: false,
+  })
+  const points = new THREE.Points(geometry, material)
+  points.frustumCulled = false
+  points.renderOrder = 5
+  scene.add(points)
+
+  return {
+    update: (time: number, dt: number, reducedMotion: boolean) => {
+      if (reducedMotion) return
+      for (let i = 0; i < count; i++) {
+        const p3 = i * 3
+        let y = positions[p3 + 1] - speeds[i] * dt
+        if (y < groundY[i] + 0.12) {
+          y = groundY[i] + 4.4 + (i % 5) * 0.7
+        }
+        positions[p3] = baseX[i] + Math.sin(time * 0.55 + phases[i]) * 0.55
+        positions[p3 + 1] = y
+        positions[p3 + 2] = baseZ[i] + Math.cos(time * 0.42 + phases[i] * 1.3) * 0.45
+      }
+      ;(geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true
+    },
+  }
 }
 
 export function buildScenery(scene: THREE.Scene, textures: TextureSet): Scenery {
   const rng = makeRng(20261228)
 
-  // Cielo, estrellas, luna y montañas lejanas
+  // Cielo, estrellas, luna, aurora, estrellas fugaces y montañas lejanas
   scene.add(createSky())
   const stars = createStars(rng)
   scene.add(stars.points)
-  createMoon(scene, textures)
+  const moon = createMoon(scene, textures)
+  const aurora = createAurora(scene)
+  const shootingStars = createShootingStars(scene, textures)
 
   // Terreno y sendero
-  scene.add(createTerrain())
+  const terrain = createTerrain()
+  scene.add(terrain)
   scene.add(createTrail(textures))
 
   // Piedras del sendero y bandera de la colina
   const stones = createStones(scene, textures)
   const flag = createFlag(scene, textures)
+  const hillTree = createHillTree(scene, textures, rng)
+  const lanterns = createStoneLanterns(scene, textures, rng)
 
   // Vegetación
   const leafSway = createLeafClusters(scene, rng)
-  createMushrooms(scene, rng)
+  const mushroomField = createMushrooms(scene, rng)
   const flowers = createFlowers(scene, textures, rng)
   createGrass(scene, rng)
   createBushes(scene, rng)
   createRocks(scene, rng)
   createReeds(scene, rng)
   const pond = createPond(scene, textures, rng)
+  const petals = createPetals(scene, textures, rng)
 
   // Luciérnagas: la mayoría danzan cerca del sendero; algunas sobre el estanque
   const fireflies = createGlowCloud(rng, {
-    count: 88,
+    count: 100,
     size: 1.0,
     drift: 1.0,
     twinkle: 1.0,
@@ -1304,7 +1890,34 @@ export function buildScenery(scene: THREE.Scene, textures: TextureSet): Scenery 
     stars.material.uniforms.uTime.value = t
     fireflies.material.uniforms.uTime.value = t
     dust.material.uniforms.uTime.value = t
-    pond.material.uniforms.uTime.value = t
+    pond.update(t, dt, reducedMotion)
+    aurora.update(t)
+    shootingStars.update(t)
+    hillTree.update(t)
+    lanterns.update(t)
+    petals.update(time, dt, reducedMotion)
+    moon.flareMat.rotation = 0.2 + Math.sin(t * 0.17) * 0.12
+    moon.flareMat.opacity = 0.26 + 0.06 * Math.sin(t * 1.3)
+
+    // Hongos que rebotan al tocarlos
+    for (const mushroom of mushroomField.visuals) {
+      if (mushroom.bounce > 0) {
+        mushroom.bounce = Math.max(0, mushroom.bounce - dt * 2.6)
+        const k = Math.sin((1 - mushroom.bounce) * Math.PI)
+        mushroom.group.position.y = mushroom.baseY + k * 0.16
+        const squash = 1 + k * 0.08
+        mushroom.group.scale.set(
+          mushroom.baseScale * (1 - k * 0.04),
+          mushroom.baseScale * squash,
+          mushroom.baseScale * (1 - k * 0.04),
+        )
+        mushroom.group.rotation.z = Math.sin((1 - mushroom.bounce) * Math.PI * 2) * 0.08 * mushroom.bounce
+      } else if (mushroom.group.position.y !== mushroom.baseY) {
+        mushroom.group.position.y = mushroom.baseY
+        mushroom.group.scale.setScalar(mushroom.baseScale)
+        mushroom.group.rotation.z = 0
+      }
+    }
 
     // Piedras: luz, textura y pequeño salto al encenderse
     for (let i = 0; i < stones.length; i++) {
@@ -1351,5 +1964,25 @@ export function buildScenery(scene: THREE.Scene, textures: TextureSet): Scenery 
     }
   }
 
-  return { update, setReached, setPixelRatio }
+  const rippleAt = (worldPoint: THREE.Vector3) => {
+    pond.triggerRipple(worldPoint)
+  }
+
+  const bounceMushroom = (object: THREE.Object3D) => {
+    const found = mushroomField.visuals.find((mushroom) => mushroom.capMesh === object)
+    if (found) found.bounce = 1
+  }
+
+  return {
+    update,
+    setReached,
+    setPixelRatio,
+    interactive: {
+      pond: pond.water,
+      mushrooms: mushroomField.caps,
+      ground: terrain,
+    },
+    rippleAt,
+    bounceMushroom,
+  }
 }

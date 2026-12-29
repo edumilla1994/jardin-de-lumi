@@ -166,6 +166,7 @@ export default function App() {
             onHome={() => navigate('home')}
             onCompleted={completeTurnos}
             onStrategy={recordStrategy}
+            onOpen3D={() => navigate('turnos3d')}
           />
         )}
         {screen === 'turnos3d' && (
@@ -179,6 +180,7 @@ export default function App() {
             <Turnos3D
               settings={settings}
               onHome={() => navigate('home')}
+              onOpen2D={() => navigate('turnos')}
               onCompleted={completeTurnos}
               onStrategy={recordStrategy}
             />

@@ -6,7 +6,7 @@ Aplicación web tranquila con **tres mini-juegos para niños y niñas de 7 a 10 
 
 | Juego | Qué practica | Cómo |
 |---|---|---|
-| **Turnos con Lumi** | Respetar turnos: esperar el propio, dar el turno al otro y tolerar que el otro avance primero | Dos fichas avanzan por un sendero; cuando Lumi se adelanta aparece una tarjeta de calma (respirar, decir cómo me siento o esperar y seguir). **También en 3D:** toca el dado para avanzar por un jardín nocturno. |
+| **Turnos con Lumi** | Respetar turnos: esperar el propio, dar el turno al otro y tolerar que el otro avance primero | **En 3D:** lanza el dado (tocándolo o deslizándolo) para avanzar por un jardín nocturno; cuando Lumi se adelanta aparece una tarjeta de calma (respirar, decir cómo me siento o esperar y seguir). La versión ilustrada está a un toque en «Modo 2D». |
 | **Detectives de emociones** | Reconocer emociones en otros y nombrar la emoción propia del momento | Seis rondas de caras + historias y, al final, «¿Cómo te sientes TÚ ahora?» con intensidad |
 | **El semáforo de la calma** | Tolerar la espera y la frustración usando estrategias de regulación | Luz roja = esperar; luz verde = tocar. Si se apura, elige una estrategia (respirar, contar hasta 3, decir «¡puedo esperar!») y vuelve a intentarlo |
 
@@ -14,14 +14,15 @@ Siempre disponible: **Rincón de calma** (tres respiraciones guiadas) y **Guía 
 
 > Herramienta de apoyo psicoeducativo. No es una prueba psicométrica, no diagnostica ni reemplaza el juicio clínico. Los datos se guardan **solo en la tablet** (almacenamiento local), sin nombres ni envío a internet.
 
-## Turnos con Lumi en 3D (experimental)
+## Turnos con Lumi en 3D
 
-Desde el inicio, el botón **«Turnos en 3D»** abre la misma dinámica de turnos en un jardín nocturno en 3D con Three.js (carga diferida: el resto de la app no pesa más).
+La puerta **«Turnos con Lumi»** del inicio abre directamente la aventura en 3D (Three.js se carga de forma diferida: el resto de la app no pesa más). La versión ilustrada sigue disponible como **«Modo 2D»** en la cabecera del juego y como respaldo si el dispositivo no puede dibujar WebGL.
 
-- **El dado:** en tu turno tocas el dado 3D (o «Lanzar dado»). Gira, se detiene y muestra cuántas piedras avanzas (1 o 2). Lumi también lanza el dado al darle su turno. La secuencia de resultados está calibrada para conservar el recorrido terapéutico del juego 2D: Lumi se adelanta una sola vez y ambos llegan juntos a la colina.
-- **Más interacción:** arrastra sobre el jardín para mirar alrededor (vuelve solo a la vista base); toca a Lumi o al sol para que reaccionen; disfruta de luciérnagas, estanque, flores luminosas, sombras suaves y la bandera de la colina.
-- **Misma voz y calma:** se reutilizan las narraciones de Camila y se añadieron 4 clips para cantar el resultado del dado; la tarjeta de calma, el Rincón de calma y el registro en la Guía funcionan igual que en 2D.
-- **Sin conexión:** todo el 3D es procedural (geometría y texturas dibujadas en canvas), sin modelos ni imágenes externas. Si el dispositivo no puede dibujar WebGL, ofrece volver al jardín.
+- **El dado:** en tu turno toca el dado 3D o deslízalo con el dedo (también sirve el botón «Lanzar dado»). Gira entre chispas, cae con una onda de luz y muestra cuántas piedras avanzas (1 o 2), con un «+1» / «+2» flotante y la voz de Camila. En el turno de Lumi, el dado se lanza al decir «¡Te toca, Lumi!» y pulsar el botón o el dado. La secuencia de resultados está calibrada para conservar el recorrido terapéutico: Lumi se adelanta una sola vez y ambos llegan juntos a la colina.
+- **Un jardín mágico:** aurora boreal animada, luna con destello, estrellas fugaces, un gran árbol luminoso en la colina, farolitos de piedra, pétalos que caen, estanque con lotos farol y ondas, sombras suaves, luciérnagas y confeti al llegar.
+- **Toca el mundo:** arrastra para mirar alrededor (vuelve solo a la vista base); toca a Lumi o al sol para que reaccionen; toca el estanque para hacer ondas, los hongos para que reboten soltando esporas, o el suelo para chispitas, con sonidos suaves que respetan el interruptor de Sonido.
+- **Misma voz y calma:** se reutilizan las narraciones de Camila y se añadieron 4 clips para cantar el resultado del dado; la tarjeta de calma, el Rincón de calma y el registro en la Guía funcionan igual que en 2D. El resumen de la Guía suma las mismas luciérnagas y estrategias.
+- **Rendimiento y sin conexión:** todo el 3D es procedural (geometría y texturas dibujadas en canvas), sin modelos ni imágenes externas. La resolución se adapta si el dispositivo va lento (y `?calidad=alta` fuerza la máxima calidad), respeta `prefers-reduced-motion` y, si no hay WebGL, ofrece abrir la versión ilustrada.
 - Detalles de diseño y decisiones técnicas en [`docs/turnos3d.md`](docs/turnos3d.md).
 
 ## Capturas
@@ -99,7 +100,7 @@ src/
   lib/
     audio.ts, voice.ts  audio (Web Audio) y voz (MP3)
     storage.ts          almacenamiento local
-    turnos3d/           motor 3D (Three.js): escena, sendero, personajes, dado
+    turnos3d/           motor 3D (Three.js): escena, sendero, personajes, dado, efectos (fx.ts)
   components/           Lumi, EmotionFace, fondo, barra superior, respiración
   screens/
     Home, Turnos, Emociones, Semaforo, Guia
@@ -120,7 +121,7 @@ docs/
 - Prueba de latencia de voz: 43 MP3 descargados una sola vez al cargar; primera voz ~70 ms; voces siguientes **2–5 ms** desde memoria; reproducción verificada **sin conexión** (offline) usando `AudioBuffer`, sin fallback HTML.
 - Simulación de tablet con toque real: **Android tablet** (Chromium 800×1280 y 1280×800, `has_touch`) y **iPad** (WebKit 810×1080 y 1080×810): sin desbordes horizontales en inicio, turnos, emociones, semáforo y guía. En Chromium con toque, el `AudioContext` queda `running` y la voz suena desde el primer toque; el desbloqueo se intenta en `pointerdown`, `touchstart`, `touchend`, `click` y directamente en los `onClick` (navegación, sonidos y prueba de audio).
 - Botón **«Probar sonido y voz»** en la guía y verificación de interruptores de Sonido/Voz.
-- **Turnos en 3D**: flujo E2E completo en 1024×768 y 768×1024 (con toque real sobre el dado 3D y sobre los botones), tarjeta de calma resuelta por «nombrar emoción» y por «esperar y seguir», reinicio y llegada a la colina; móvil 390×844 sin desbordes horizontales; `prefers-reduced-motion` (dado sin giro rápido); arrastrar para orbitar y volver a la vista base; tocar personajes; sin errores de consola. Build de producción con Three.js en chunk diferido.
+- **Turnos en 3D (experiencia principal)**: flujo E2E completo en 1024×768, 768×1024 y móvil 390×844; tiro del dado tocándolo y deslizándolo (con toque real sobre el dado 3D); tarjeta de calma resuelta por «nombrar emoción» y por «esperar y seguir»; reinicio y llegada a la colina; interacciones con estanque (ondas), hongos (rebote y esporas), personajes y órbita por arrastre; `prefers-reduced-motion`; respaldo a Modo 2D; sin errores de consola. Build de producción con Three.js en chunk diferido (175 KB gzip) y service worker precacheando todo, incluidas las 4 voces nuevas.
 
 ## Despliegue en Vercel
 

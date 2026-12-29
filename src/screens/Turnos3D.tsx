@@ -12,6 +12,7 @@ import './turnos3d.css'
 interface Turnos3DProps {
   settings: AppSettings
   onHome: () => void
+  onOpen2D: () => void
   onCompleted: () => void
   onStrategy: (id: string) => void
 }
@@ -80,7 +81,13 @@ function useReducedMotionPreference(): boolean {
  * El dado decide cuántas piedras avanza cada personaje; el recorrido conserva la
  * dinámica terapéutica del juego original (turnos, espera y estrategia de calma).
  */
-export default function Turnos3D({ settings, onHome, onCompleted, onStrategy }: Turnos3DProps) {
+export default function Turnos3D({
+  settings,
+  onHome,
+  onOpen2D,
+  onCompleted,
+  onStrategy,
+}: Turnos3DProps) {
   const [childPos, setChildPos] = useState(0)
   const [lumiPos, setLumiPos] = useState(0)
   const [turn, setTurn] = useState<Turn>('child')
@@ -105,6 +112,7 @@ export default function Turnos3D({ settings, onHome, onCompleted, onStrategy }: 
   const positionsRef = useRef({ child: 0, lumi: 0 })
   const completedRef = useRef(false)
   const voiceRef = useRef(settings.voice)
+  const soundRef = useRef(settings.sound)
   const reducedMotion = useReducedMotionPreference()
   const reducedRef = useRef(reducedMotion)
   const dieActionRef = useRef<() => void>(() => {})
@@ -114,6 +122,10 @@ export default function Turnos3D({ settings, onHome, onCompleted, onStrategy }: 
   useEffect(() => {
     voiceRef.current = settings.voice
   }, [settings.voice])
+
+  useEffect(() => {
+    soundRef.current = settings.sound
+  }, [settings.sound])
 
   useEffect(() => {
     positionsRef.current = { child: childPos, lumi: lumiPos }
@@ -140,6 +152,7 @@ export default function Turnos3D({ settings, onHome, onCompleted, onStrategy }: 
         onContextLost: () => setWebglError(true),
         onDieTap: () => dieActionRef.current(),
         onDieSettled: (value, who) => dieSettledRef.current(value, who),
+        onSfx: (name) => playSfx(name, soundRef.current),
       })
       engineRef.current = controller
     } catch (error) {
@@ -175,7 +188,16 @@ export default function Turnos3D({ settings, onHome, onCompleted, onStrategy }: 
           : 'happy'
     const interactive =
       !finishing && roll === null && (phase === 'child-ready' || phase === 'lumi-prompt')
-    engine.update({ childPos, lumiPos, turn, phase, lumiMood, interactive })
+    engine.update({
+      childPos,
+      lumiPos,
+      turn,
+      phase,
+      lumiMood,
+      interactive,
+      rollValue: roll?.value ?? null,
+      rollResult: roll?.stage === 'result',
+    })
   }, [childPos, lumiPos, turn, phase, sceneReady, roll, finishing])
 
   useEffect(() => {
@@ -410,12 +432,17 @@ export default function Turnos3D({ settings, onHome, onCompleted, onStrategy }: 
               No pudimos abrir el jardín en 3D
             </h1>
             <p>
-              Este dispositivo no pudo dibujar la escena. La versión ilustrada tiene el mismo
-              juego.
+              Este dispositivo no pudo dibujar la escena. Puedes jugar la misma aventura en la
+              versión ilustrada.
             </p>
-            <button type="button" className="btn btn--primary" onClick={onHome}>
-              Volver al jardín
-            </button>
+            <div className="t3d-fallback__actions">
+              <button type="button" className="btn btn--primary" onClick={onOpen2D}>
+                Jugar versión ilustrada
+              </button>
+              <button type="button" className="btn btn--quiet t3d-fallback__quiet" onClick={onHome}>
+                Volver al jardín
+              </button>
+            </div>
           </div>
         )}
 
@@ -428,15 +455,25 @@ export default function Turnos3D({ settings, onHome, onCompleted, onStrategy }: 
                   Turnos con Lumi
                 </h1>
               </div>
-              <div className="t3d-scores" data-testid="turn3d-positions">
-                <span className="t3d-pill t3d-pill--child">
-                  <span className="t3d-pill__dot" aria-hidden="true" />
-                  Tú: {childPos}/10
-                </span>
-                <span className="t3d-pill t3d-pill--lumi">
-                  <span className="t3d-pill__dot" aria-hidden="true" />
-                  Lumi: {lumiPos}/10
-                </span>
+              <div className="t3d-head__side">
+                <div className="t3d-scores" data-testid="turn3d-positions">
+                  <span className="t3d-pill t3d-pill--child">
+                    <span className="t3d-pill__dot" aria-hidden="true" />
+                    Tú: {childPos}/10
+                  </span>
+                  <span className="t3d-pill t3d-pill--lumi">
+                    <span className="t3d-pill__dot" aria-hidden="true" />
+                    Lumi: {lumiPos}/10
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="t3d-mode-link"
+                  onClick={onOpen2D}
+                  data-testid="open-2d"
+                >
+                  Modo 2D
+                </button>
               </div>
             </header>
 

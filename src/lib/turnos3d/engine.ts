@@ -4,10 +4,13 @@ import { createTextureSet } from './textures'
 import { buildScenery } from './scenery'
 import { createLumi, createSunBuddy, createBlobShadow, type LumiMood } from './characters'
 import { createDie, type DieWho } from './die'
+import { createFx } from './fx'
 import { GOAL, STONE_POINTS, pathFrameAt, type PathFrame } from './path'
 import { makeRng } from './rng'
 
 export type { DieWho }
+
+export type Turnos3DSfx = 'chime' | 'splash' | 'boing'
 
 export type Turnos3DPhase =
   | 'child-ready'
@@ -27,6 +30,10 @@ export interface Turnos3DState {
   lumiMood: LumiMood
   /** true solo cuando el dado puede tocarse (turno esperando tirada) */
   interactive: boolean
+  /** valor del dado en juego (para el +1 / +2 flotante) */
+  rollValue: number | null
+  /** true mientras se muestra el resultado antes de mover */
+  rollResult: boolean
 }
 
 export interface Turnos3DOptions {
@@ -35,6 +42,7 @@ export interface Turnos3DOptions {
   onContextLost?: () => void
   onDieTap?: () => void
   onDieSettled?: (value: number, who: DieWho) => void
+  onSfx?: (name: Turnos3DSfx) => void
 }
 
 export interface Turnos3DController {
@@ -108,9 +116,12 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
   renderer.toneMappingExposure = 1.22
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
 
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+  const highQualityForced =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('calidad') === 'alta'
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
   renderer.setPixelRatio(pixelRatio)
 
   const scene = new THREE.Scene()
@@ -158,6 +169,27 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
   // Dado en primer plano
   const die = createDie(textures)
   scene.add(die.group)
+
+  // Chispas y ondas de luz reutilizables
+  const fx = createFx(textures, pixelRatio)
+  scene.add(fx.group)
+
+  // "+1" / "+2" flotante sobre el dado cuando se muestra el resultado
+  const calloutMat = new THREE.SpriteMaterial({
+    map: textures.plusOne,
+    transparent: true,
+    opacity: 0,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+    fog: false,
+  })
+  const callout = new THREE.Sprite(calloutMat)
+  callout.scale.set(0.58, 0.58, 1)
+  callout.renderOrder = 14
+  callout.visible = false
+  scene.add(callout)
+  let calloutValue = 0
 
   // Anillo de turno
   const ringGeo = new THREE.TorusGeometry(0.66, 0.045, 8, 48)
@@ -263,6 +295,8 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
   let currentTurn: Turnos3DTurn = 'child'
   let currentPhase: Turnos3DPhase = 'child-ready'
   let currentInteractive = true
+  let currentRollValue: number | null = null
+  let currentRollResult = false
   let time = 0
   let uiShift = 0
   let snapCamera = true
@@ -309,11 +343,16 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
   // Dado / interacción
   let pendingSettle: { value: number; who: DieWho } | null = null
   let dieTapLock = false
+  let dieSparkleTimer = 0
+  let lumiTrailTimer = 0
   const dieAnchor = new THREE.Vector3()
   const camForward = new THREE.Vector3()
   const camRight = new THREE.Vector3()
   const _v1 = new THREE.Vector3()
   const _ndc = new THREE.Vector3()
+  const _fxTmp = new THREE.Vector3()
+  const raycaster = new THREE.Raycaster()
+  const pointerNdc = new THREE.Vector2()
   let orbitYaw = 0
   let orbitPitch = 0
   let orbitYawTarget = 0
@@ -371,6 +410,8 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
     currentTurn = state.turn
     currentPhase = state.phase
     currentInteractive = state.interactive
+    currentRollValue = state.rollValue
+    currentRollResult = state.rollResult
     if (state.interactive) dieTapLock = false
     lumi.setMood(state.lumiMood)
     lastState = state
@@ -385,6 +426,7 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
     dieTapLock = true
     pendingSettle = { value, who }
     die.startRoll(value, who, reducedMotion)
+    dieSparkleTimer = 0
   }
 
   const celebrate = () => {
@@ -482,12 +524,20 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
     const px = event.clientX - rect.left
     const py = event.clientY - rect.top
     const wasTap = !pointerState.moved
+    const startedOnDie = pointerState.onDie
     pointerState.active = false
     orbitYawTarget = 0
     orbitPitchTarget = 0
     host.style.cursor = ''
 
+    // Tocar o deslizar el dado: ambas cosas lo lanzan
+    if (startedOnDie) {
+      const dieInfo = die.getScreenInfo(camera, rect)
+      if (dieInfo.ready) options.onDieTap?.()
+      return
+    }
     if (!wasTap) return
+
     const dieInfo = die.getScreenInfo(camera, rect)
     const hitDie =
       dieInfo.ready && Math.hypot(px - dieInfo.x, py - dieInfo.y) <= dieInfo.radius * 1.1
@@ -498,8 +548,79 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
     const character = findCharacterAt(px, py, rect)
     if (character === 'lumi') {
       lumi.react()
-    } else if (character === 'sun') {
+      fx.burst(lumi.group.position, {
+        count: 10,
+        colors: [0x8fe3c0, 0xffd966, 0xfff0b8],
+        speed: 0.9,
+        size: 0.22,
+        life: 0.7,
+        upBias: 0.5,
+      })
+      return
+    }
+    if (character === 'sun') {
       sun.react()
+      fx.burst(sun.group.position, {
+        count: 10,
+        colors: [0xffd966, 0xfff0b8, 0xff8370],
+        speed: 0.9,
+        size: 0.22,
+        life: 0.7,
+        upBias: 0.5,
+      })
+      return
+    }
+
+    // Interacciones con el mundo: hongos, estanque y suelo
+    pointerNdc.set((px / rect.width) * 2 - 1, -(py / rect.height) * 2 + 1)
+    raycaster.setFromCamera(pointerNdc, camera)
+    const targets: THREE.Object3D[] = [
+      ...scenery.interactive.mushrooms,
+      scenery.interactive.pond,
+      scenery.interactive.ground,
+    ]
+    const hit = raycaster.intersectObjects(targets, false)[0]
+    if (!hit) return
+    if (scenery.interactive.mushrooms.includes(hit.object)) {
+      scenery.bounceMushroom(hit.object)
+      _fxTmp.copy(hit.point)
+      _fxTmp.y += 0.12
+      fx.burst(_fxTmp, {
+        count: 16,
+        colors: [0xfff1cf, 0xff8370, 0xffd966, 0xc7b6ff],
+        speed: 0.95,
+        size: 0.24,
+        life: 0.85,
+        upBias: 0.75,
+        gravity: 0.5,
+      })
+      options.onSfx?.('boing')
+    } else if (hit.object === scenery.interactive.pond) {
+      scenery.rippleAt(hit.point)
+      _fxTmp.copy(hit.point)
+      _fxTmp.y += 0.08
+      fx.burst(_fxTmp, {
+        count: 14,
+        colors: [0x8fe3c0, 0xbdeee2, 0xd9c6ff, 0xfff0b8],
+        speed: 0.7,
+        size: 0.22,
+        life: 0.75,
+        upBias: 0.9,
+        gravity: 0.35,
+      })
+      options.onSfx?.('splash')
+    } else {
+      _fxTmp.copy(hit.point)
+      _fxTmp.y += 0.12
+      fx.burst(_fxTmp, {
+        count: 8,
+        colors: [0xffd966, 0x8fe3c0, 0xfff0b8],
+        speed: 0.55,
+        size: 0.19,
+        life: 0.65,
+        upBias: 0.55,
+        gravity: 0.35,
+      })
     }
   }
 
@@ -539,6 +660,7 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
     renderer.setPixelRatio(pixelRatio)
     renderer.setSize(width, height, false)
     scenery.setPixelRatio(pixelRatio)
+    fx.setPixelRatio(pixelRatio)
   }
 
   const resizeObserver = new ResizeObserver(() => resize())
@@ -591,15 +713,68 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
   }
 
   let lastFrame = performance.now()
+  let slowTime = 0
 
   const loop = (nowMs: number) => {
     if (disposed) return
-    const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrame) / 1000))
+    const rawDt = Math.max(0.001, (nowMs - lastFrame) / 1000)
+    const dt = Math.min(0.05, rawDt)
     lastFrame = nowMs
     time += dt
 
+    // Calidad adaptativa: si el dispositivo va lento, baja la resolución de render
+    if (!highQualityForced && pixelRatio > 1) {
+      if (rawDt > 0.036) slowTime += rawDt
+      else slowTime = Math.max(0, slowTime - rawDt * 0.6)
+      if (slowTime > 2.2) {
+        pixelRatio = pixelRatio > 1.6 ? 1.5 : 1
+        slowTime = 0
+        resize()
+      }
+    }
+
+    const childWasMoving = childTrack.moving
+    const lumiWasMoving = lumiTrack.moving
     updateTrack(childTrack, dt)
     updateTrack(lumiTrack, dt)
+
+    // Aterrizaje en las piedras: destello, onda y chispa
+    if (childWasMoving && !childTrack.moving) {
+      const landing = STONE_POINTS[Math.min(STONE_POINTS.length - 1, childTrack.animTo)]
+      _fxTmp.copy(landing)
+      _fxTmp.y += 0.42
+      fx.burst(_fxTmp, {
+        count: 26,
+        colors: [0xffd966, 0xfff0b8, 0x8fe3c0],
+        speed: 1.55,
+        size: 0.3,
+        life: 0.95,
+        upBias: 0.85,
+        gravity: 1.0,
+      })
+      _fxTmp.copy(landing)
+      _fxTmp.y += 0.17
+      fx.ring(_fxTmp, { color: C.sun, startScale: 0.7, endScale: 2.3, duration: 0.75, opacity: 0.88 })
+      options.onSfx?.('chime')
+    }
+    if (lumiWasMoving && !lumiTrack.moving) {
+      const landing = STONE_POINTS[Math.min(STONE_POINTS.length - 1, lumiTrack.animTo)]
+      _fxTmp.copy(landing)
+      _fxTmp.y += 0.55
+      fx.burst(_fxTmp, {
+        count: 30,
+        colors: [0x8fe3c0, 0xffd966, 0xc7b6ff, 0xfff0b8],
+        speed: 1.7,
+        size: 0.31,
+        life: 1.0,
+        upBias: 0.95,
+        gravity: 0.9,
+      })
+      _fxTmp.copy(landing)
+      _fxTmp.y += 0.17
+      fx.ring(_fxTmp, { color: C.mint, startScale: 0.7, endScale: 2.4, duration: 0.8, opacity: 0.9 })
+      options.onSfx?.('chime')
+    }
 
     // Posiciones de los personajes
     const childBase = 0.146 + 0.34 + 0.02
@@ -610,6 +785,28 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
     sun.group.position.set(childTrack.x, childTrack.visualY, childTrack.z)
     placeCharacter(lumiTrack, 0.38, 0.04, lumiBase, lumiHop, frameB)
     lumi.group.position.set(lumiTrack.x, lumiTrack.visualY, lumiTrack.z)
+
+    // Estela de chispas de Lumi cuando vuela
+    if (lumiTrack.moving && !reducedMotion) {
+      lumiTrailTimer += dt
+      if (lumiTrailTimer >= 0.07) {
+        lumiTrailTimer = 0
+        _fxTmp.copy(lumi.group.position)
+        _fxTmp.y -= 0.15
+        fx.burst(_fxTmp, {
+          count: 2,
+          colors: [0x8fe3c0, 0xffd966, 0xfff0b8],
+          speed: 0.35,
+          size: 0.22,
+          life: 0.55,
+          upBias: 0.15,
+          gravity: 0.15,
+          spread: 0.12,
+        })
+      }
+    } else if (!lumiTrack.moving) {
+      lumiTrailTimer = 0.06
+    }
 
     const activeTurn = currentTurn
     const showRing =
@@ -718,10 +915,72 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
     die.setInteractable(dieReady)
     die.update({ time, dt, camera, anchor: dieAnchor, reducedMotion, hint: !isNarrow })
 
+    // Chispas girando alrededor del dado mientras rueda
+    if (die.isRolling() && !reducedMotion) {
+      dieSparkleTimer += dt
+      if (dieSparkleTimer >= 0.075) {
+        dieSparkleTimer = 0
+        _fxTmp.copy(die.group.position)
+        _fxTmp.x += (Math.random() - 0.5) * 0.85
+        _fxTmp.y += (Math.random() - 0.5) * 0.75
+        fx.burst(_fxTmp, {
+          count: 2,
+          colors: [0xffd966, 0xfff0b8, 0xc7b6ff, 0x8fe3c0],
+          speed: 0.5,
+          size: 0.2,
+          life: 0.5,
+          gravity: 0.25,
+          upBias: 0.25,
+          spread: 0.05,
+        })
+      }
+    }
+
     if (pendingSettle && !die.isRolling()) {
       const settled = pendingSettle
       pendingSettle = null
+      fx.burst(die.group.position, {
+        count: 46,
+        colors: [0xffd966, 0x8fe3c0, 0xffb19a, 0xc7b6ff, 0xfff0b8],
+        speed: 2.2,
+        size: 0.34,
+        life: 1.05,
+        upBias: 0.35,
+        gravity: 0.8,
+        spread: 0.24,
+      })
+      fx.ring(die.group.position, {
+        color: settled.who === 'lumi' ? C.mint : C.sun,
+        startScale: 0.4,
+        endScale: 1.45,
+        duration: 0.6,
+        opacity: 0.85,
+        camera,
+      })
       options.onDieSettled?.(settled.value, settled.who)
+    }
+
+    // Resultado flotante "+1" / "+2" sobre el dado
+    if (currentRollResult && currentRollValue !== null) {
+      if (calloutValue !== currentRollValue) {
+        calloutValue = currentRollValue
+        calloutMat.map = currentRollValue >= 2 ? textures.plusTwo : textures.plusOne
+        calloutMat.needsUpdate = true
+        calloutMat.opacity = 0
+      }
+      callout.visible = true
+      calloutMat.opacity += (1 - calloutMat.opacity) * (1 - Math.exp(-dt * 14))
+      const pop = reducedMotion ? 1 : 1 + 0.12 * Math.sin(time * 9)
+      callout.scale.set(0.58 * pop, 0.58 * pop, 1)
+      callout.position.copy(die.group.position)
+      callout.position.addScaledVector(UP, isNarrow ? 0.6 : 0.68)
+      callout.position.addScaledVector(camForward, -0.12)
+    } else {
+      calloutMat.opacity += (0 - calloutMat.opacity) * (1 - Math.exp(-dt * 12))
+      if (calloutMat.opacity < 0.02) {
+        callout.visible = false
+        calloutValue = 0
+      }
     }
 
     snapCamera = false
@@ -783,6 +1042,7 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
     )
 
     scenery.update(time, dt, reducedMotion)
+    fx.update(dt)
     updateBurst(dt)
 
     renderer.render(scene, camera)
@@ -795,10 +1055,28 @@ export function createTurnos3D(host: HTMLElement, options: Turnos3DOptions = {})
 
   renderer.setAnimationLoop(loop)
 
+  if (import.meta.env.DEV) {
+    ;(window as unknown as Record<string, unknown>).__lumi3d = {
+      rippleAt: (x: number, z: number) => scenery.rippleAt(new THREE.Vector3(x, 0, z)),
+      bounceFirstMushroom: () => scenery.bounceMushroom(scenery.interactive.mushrooms[0]),
+      projectPond: () => {
+        const v = scenery.interactive.pond.position.clone().project(camera)
+        const rect = host.getBoundingClientRect()
+        return {
+          x: (v.x * 0.5 + 0.5) * rect.width + rect.left,
+          y: (-v.y * 0.5 + 0.5) * rect.height + rect.top,
+        }
+      },
+    }
+  }
+
   const dispose = () => {
     if (disposed) return
     disposed = true
     renderer.setAnimationLoop(null)
+    if (import.meta.env.DEV) {
+      delete (window as unknown as Record<string, unknown>).__lumi3d
+    }
     resizeObserver.disconnect()
     host.removeEventListener('pointerdown', onPointerDown)
     host.removeEventListener('pointermove', onPointerMove)

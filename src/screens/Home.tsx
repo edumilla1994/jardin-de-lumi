@@ -119,17 +119,6 @@ export function Home({ stats, onStart, onOpenGuide }: HomeProps) {
             <span className="pill__spark" aria-hidden="true">✦</span>
             Luciérnagas: <strong>{stats.fireflies}</strong>
           </span>
-          <button
-            type="button"
-            className="pill pill--3d"
-            onClick={() => onStart('turnos3d')}
-            data-testid="door-turnos3d"
-          >
-            <span className="pill__spark" aria-hidden="true">
-              ✨
-            </span>
-            Turnos en 3D
-          </button>
           <button type="button" className="link-btn" onClick={onOpenGuide}>
             Guía para la terapeuta
           </button>
@@ -140,19 +129,20 @@ export function Home({ stats, onStart, onOpenGuide }: HomeProps) {
         <button
           type="button"
           className="door door--turnos"
-          onClick={() => onStart('turnos')}
+          onClick={() => onStart('turnos3d')}
           data-testid="door-turnos"
         >
           <span className="door__art">
+            <span className="door__badge">✨ 3D</span>
             <TurnosArt />
           </span>
-          <span className="door__kicker">Juego de turnos</span>
+          <span className="door__kicker">Juego de turnos · 3D</span>
           <span className="door__title">Turnos con Lumi</span>
           <span className="door__desc">
-            Espera tu turno, dáselo a Lumi y lleguen juntos a la colina.
+            Lanza el dado, espera tu turno y lleguen juntos a la colina en un jardín mágico.
           </span>
           <span className="door__cta">
-            Entrar <ArrowIcon />
+            Jugar en 3D <ArrowIcon />
           </span>
         </button>
 

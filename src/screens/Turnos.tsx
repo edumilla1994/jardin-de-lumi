@@ -12,6 +12,7 @@ interface TurnosProps {
   onHome: () => void
   onCompleted: () => void
   onStrategy: (id: string) => void
+  onOpen3D?: () => void
 }
 
 const GOAL = 10
@@ -44,7 +45,7 @@ function stonesPath(): string {
   return STONES.map((s, i) => `${i === 0 ? 'M' : 'L'} ${s.x} ${s.y}`).join(' ')
 }
 
-export function Turnos({ settings, onHome, onCompleted, onStrategy }: TurnosProps) {
+export function Turnos({ settings, onHome, onCompleted, onStrategy, onOpen3D }: TurnosProps) {
   const [childPos, setChildPos] = useState(0)
   const [lumiPos, setLumiPos] = useState(0)
   const [turn, setTurn] = useState<Turn>('child')
@@ -239,9 +240,22 @@ export function Turnos({ settings, onHome, onCompleted, onStrategy }: TurnosProp
                   Llegar a la colina es un trabajo en equipo: primero uno, luego el otro.
                 </p>
               </div>
-              <div className="game-head__score" data-testid="turn-positions">
-                <span className="score-pill score-pill--child">Tú: {childPos}/10</span>
-                <span className="score-pill score-pill--lumi">Lumi: {lumiPos}/10</span>
+              <div className="game-head__side">
+                <div className="game-head__score" data-testid="turn-positions">
+                  <span className="score-pill score-pill--child">Tú: {childPos}/10</span>
+                  <span className="score-pill score-pill--lumi">Lumi: {lumiPos}/10</span>
+                </div>
+                {onOpen3D && (
+                  <button
+                    type="button"
+                    className="turnos3d-link"
+                    onClick={onOpen3D}
+                    data-testid="open-turnos3d"
+                  >
+                    <span aria-hidden="true">✨</span>
+                    Volver al 3D
+                  </button>
+                )}
               </div>
             </header>
 

@@ -462,19 +462,32 @@ ol {
 
 .pill--3d {
   cursor: pointer;
-  background: rgba(255, 200, 87, 0.16);
-  border-color: rgba(255, 200, 87, 0.48);
-  color: #ffe7a8;
+  background: linear-gradient(120deg, rgba(255, 200, 87, 0.3), rgba(255, 131, 112, 0.2));
+  border-color: rgba(255, 214, 120, 0.85);
+  color: #fff3cf;
   font-family: var(--font-body);
+  font-weight: 800;
+  box-shadow: 0 0 0 0 rgba(255, 200, 87, 0.22);
+  animation: pill3dGlow 3.2s ease-in-out infinite;
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
     transform 0.15s ease;
 }
 
+@keyframes pill3dGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 200, 87, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 200, 87, 0.12);
+  }
+}
+
 .pill--3d:hover {
-  background: rgba(255, 200, 87, 0.27);
-  border-color: rgba(255, 224, 150, 0.78);
+  background: linear-gradient(120deg, rgba(255, 200, 87, 0.42), rgba(255, 131, 112, 0.3));
+  border-color: #ffe6a8;
 }
 
 .pill--3d:active {
@@ -483,6 +496,59 @@ ol {
 
 .pill--3d .pill__spark {
   font-size: 0.95rem;
+}
+
+.door__badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff0c4;
+  color: #6b4a05;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.82rem;
+  line-height: 1.15;
+  box-shadow: 0 3px 0 rgba(122, 82, 0, 0.16);
+  transform: rotate(3deg);
+}
+
+.game-head__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.turnos3d-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff0c4;
+  color: #6b4a05;
+  border: 1.5px solid rgba(122, 82, 0, 0.25);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.1;
+  box-shadow: 0 3px 0 rgba(122, 82, 0, 0.18);
+  transition:
+    transform 0.15s ease,
+    background 0.2s ease;
+}
+
+.turnos3d-link:hover {
+  background: #ffe6a8;
+  transform: translateY(-1px);
+}
+
+.turnos3d-link:active {
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 /* ---------- Mascota ---------- */
