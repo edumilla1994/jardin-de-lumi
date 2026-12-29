@@ -91,6 +91,7 @@ const GAME_GUIDES = [
       'Cuando aparece «Turno de Lumi», le dice en voz alta «¡Te toca, Lumi!» y toca el botón o el dado.',
       'Una vez Lumi se adelanta a propósito: aparece una tarjeta de calma con tres opciones (respirar, decir cómo se siente o esperar y seguir). Cualquiera sirve; lo importante es elegir y conversar.',
       'Llegan juntos a la colina: nadie pierde.',
+      'Para cerrar, puedes proponerle en voz alta: «Cuando algo no salga como quiero, yo puedo…» y dejar que complete la frase con lo que le ayudó. No hace falta escribirlo: es una idea para conversar.',
     ],
     talk: [
       '¿Qué sentiste cuando Lumi se adelantó?',
@@ -109,6 +110,8 @@ const GAME_GUIDES = [
       'Seis rondas breves: mira la cara y la historia y elige la emoción. Si se equivoca, puede volver a mirar o pedir una pista; no hay penalización.',
       'Al final aparece «¿Cómo te sientes TÚ ahora?»: puede elegir una o dos emociones y qué tan grande es.',
       'No hay respuestas correctas o incorrectas en la parte propia; cualquier emoción es válida.',
+      'Después de cada acierto puede acompañar al amigo-burbuja con un gesto (👂 escuchar, 🤗 quedarse, 🌬️ respirar) y ver cómo reacciona en 3D. Son solo íconos: no hay frases que leer.',
+      'Si quieres, al terminar dile «Cuando me siento…, puedo…» y que complete la frase con algo que le ayude. Es una conversación, no una tarea escrita.',
     ],
     talk: [
       '¿Qué cara tenía? ¿A ti qué te pondría así?',
@@ -116,7 +119,7 @@ const GAME_GUIDES = [
       '¿Pueden sentirse dos emociones a la vez?',
       '¿Qué necesita alguien cuando se siente así?',
     ],
-    watch: 'Qué emociones reconoce con más facilidad, si confunde algunas, si puede nombrar la propia, si se permite elegir dos emociones y cómo reacciona cuando no sabe.',
+    watch: 'Qué emociones reconoce con más facilidad, si confunde algunas, si puede nombrar la propia, si se permite elegir dos emociones, cómo reacciona cuando no sabe y si espontáneamente acompaña al personaje tras acertar.',
   },
   {
     id: 'semaforo',
@@ -125,9 +128,11 @@ const GAME_GUIDES = [
     how: [
       'Versión 3D: un semáforo mágico tiñe el jardín de rojo o verde; se puede tocar el botón o el propio semáforo, y cada logro libera una luciérnaga. La versión ilustrada está en «Modo 2D».',
       'Tres luces: cuando está roja, espera sin tocar; cuando cambia a verde, toca el botón.',
+      'El aro de respiración del jardín marca el ritmo (crece al inhalar, se encoge al exhalar) mientras la luz está roja; se puede seguir o solo mirar.',
       'Si toca en rojo, aparece una tarjeta con tres estrategias: respirar con Lumi, contar hasta 3 o decir «¡puedo esperar!». Elige una y vuelve a intentarlo sin perder nada.',
       'Si se acaba el verde sin tocar, también se intenta de nuevo con calma.',
       'Cada logro suma una luciérnaga; al final se conversa qué le ayudó.',
+      'Al cerrar, puedes decirle en voz alta «Cuando tenga que esperar, yo puedo…» y que complete la frase con su estrategia favorita.',
     ],
     talk: [
       '¿Qué pasó cuando tocaste antes de tiempo?',

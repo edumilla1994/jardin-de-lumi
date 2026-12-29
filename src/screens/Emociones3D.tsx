@@ -8,6 +8,7 @@ import { Lumi } from '../components/Lumi'
 import { EmotionFace } from '../components/EmotionFace'
 import {
   createEmociones3D,
+  type ComfortKind,
   type Emociones3DController,
   type Emociones3DPhase,
 } from '../lib/emociones3d/engine'
@@ -19,9 +20,41 @@ interface Emociones3DProps {
   onOpen2D: () => void
   onCompleted: (summary: { rounds: number; firstTry: number; hints: number }) => void
   onSelfCheck: (emotions: EmotionId[], intensity: Intensity) => void
+  onNote?: (label: string) => void
 }
 
 type Phase = Emociones3DPhase
+
+// Gestos para acompañar al amigo-burbuja: solo íconos y una frase muy corta.
+const KIND_OPTIONS: {
+  id: ComfortKind
+  icon: string
+  caption: string
+  note: string
+  aria: string
+}[] = [
+  {
+    id: 'escuchar',
+    icon: '👂',
+    caption: 'Te escucho.',
+    note: 'lo escuchó',
+    aria: 'Escuchar al amigo-burbuja',
+  },
+  {
+    id: 'quedarse',
+    icon: '🤗',
+    caption: 'Me quedo contigo.',
+    note: 'se quedó con él',
+    aria: 'Quedarte con el amigo-burbuja',
+  },
+  {
+    id: 'respirar',
+    icon: '🌬️',
+    caption: 'Respira conmigo.',
+    note: 'respiró con él',
+    aria: 'Respirar con el amigo-burbuja',
+  },
+]
 
 function useReducedMotionPreference(): boolean {
   const [reduced, setReduced] = useState<boolean>(() => {
@@ -45,6 +78,7 @@ export default function Emociones3D({
   onOpen2D,
   onCompleted,
   onSelfCheck,
+  onNote,
 }: Emociones3DProps) {
   const [phase, setPhase] = useState<Phase>('intro')
   const [roundIndex, setRoundIndex] = useState(0)
@@ -57,6 +91,7 @@ export default function Emociones3D({
   const [hintsCount, setHintsCount] = useState(0)
   const [selfSelected, setSelfSelected] = useState<EmotionId[]>([])
   const [intensity, setIntensity] = useState<Intensity | null>(null)
+  const [kindReply, setKindReply] = useState<ComfortKind | null>(null)
 
   const [sceneReady, setSceneReady] = useState(false)
   const [webglError, setWebglError] = useState(false)
@@ -64,6 +99,7 @@ export default function Emociones3D({
   const hostRef = useRef<HTMLDivElement | null>(null)
   const engineRef = useRef<Emociones3DController | null>(null)
   const completedRef = useRef(false)
+  const kindNotedRef = useRef(false)
   const voiceRef = useRef(settings.voice)
   const soundRef = useRef(settings.sound)
   const reducedMotion = useReducedMotionPreference()
@@ -140,6 +176,8 @@ export default function Emociones3D({
     setHintsCount(0)
     setSelfSelected([])
     setIntensity(null)
+    setKindReply(null)
+    kindNotedRef.current = false
     playVoice('emocion_ronda_0', voiceRef.current)
   }
 
@@ -170,6 +208,17 @@ export default function Emociones3D({
     }
   }
 
+  const comfortCreature = (kind: ComfortKind) => {
+    if (status !== 'correct') return
+    setKindReply(kind)
+    engineRef.current?.comfort(kind)
+    if (!kindNotedRef.current) {
+      kindNotedRef.current = true
+      const option = KIND_OPTIONS.find((item) => item.id === kind)
+      if (option) onNote?.(`Acompañó al amigo-burbuja: ${option.note}`)
+    }
+  }
+
   const showHint = () => {
     if (status === 'correct' || hintShown) return
     setHintShown(true)
@@ -190,6 +239,8 @@ export default function Emociones3D({
       setTries(0)
       setHintShown(false)
       setUsedHint(false)
+      setKindReply(null)
+      kindNotedRef.current = false
       playVoice(`emocion_ronda_${roundIndex + 1}`, voiceRef.current)
     } else {
       setPhase('self')
@@ -237,6 +288,8 @@ export default function Emociones3D({
     setHintsCount(0)
     setSelfSelected([])
     setIntensity(null)
+    setKindReply(null)
+    kindNotedRef.current = false
   }
 
   return (
@@ -392,6 +445,38 @@ export default function Emociones3D({
                         ? 'Siguiente'
                         : 'Ahora te toca a ti'}
                     </button>
+                    <div
+                      className="t3d-kind"
+                      role="group"
+                      aria-label="Acompañar al amigo-burbuja"
+                      data-testid="emociones3d-kind"
+                    >
+                      <span className="t3d-kind__label" aria-hidden="true">
+                        Acompáñalo
+                      </span>
+                      {KIND_OPTIONS.map((option) => {
+                        const active = kindReply === option.id
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            className={`t3d-kind__btn ${active ? 'is-active' : ''}`}
+                            aria-pressed={active}
+                            aria-label={option.aria}
+                            title={option.aria}
+                            onClick={() => comfortCreature(option.id)}
+                            data-testid={`emociones3d-kind-${option.id}`}
+                          >
+                            <span aria-hidden="true">{option.icon}</span>
+                          </button>
+                        )
+                      })}
+                      <span className="t3d-kind__caption" role="status">
+                        {kindReply
+                          ? KIND_OPTIONS.find((option) => option.id === kindReply)?.caption
+                          : '\u00a0'}
+                      </span>
+                    </div>
                   </div>
                 )}
               </div>

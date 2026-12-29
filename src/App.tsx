@@ -144,6 +144,20 @@ export default function App() {
     setStored((prev) => ({ ...prev, stats: createDefaultStats() }))
   }, [])
 
+  // Notas breves de los juegos 3D (gestos de acompañamiento, etc.) para el resumen de la Guía
+  const recordEvent = useCallback(
+    (game: 'turnos' | 'emociones' | 'semaforo' | 'calma', label: string) => {
+      setStored((prev) => ({
+        ...prev,
+        stats: {
+          ...prev.stats,
+          events: appendEvent(prev.stats, game, label),
+        },
+      }))
+    },
+    [],
+  )
+
   const settings: AppSettings = stored.settings
 
   return (
@@ -202,6 +216,7 @@ export default function App() {
               onOpen2D={() => navigate('emociones')}
               onCompleted={completeEmociones}
               onSelfCheck={recordSelfCheck}
+              onNote={(label) => recordEvent('emociones', label)}
             />
           </Suspense>
         )}

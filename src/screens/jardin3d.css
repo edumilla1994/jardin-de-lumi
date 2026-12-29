@@ -874,6 +874,65 @@
   margin-bottom: 8px;
 }
 
+/* Acompañar al amigo-burbuja: gestos con íconos, sin frases que leer */
+
+.t3d-kind {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1.5px dashed rgba(31, 111, 88, 0.22);
+}
+
+.t3d-kind__label {
+  color: #175e47;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.t3d-kind__btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fffdf7;
+  border: 2px solid rgba(16, 48, 46, 0.14);
+  font-size: 1.45rem;
+  line-height: 1;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.t3d-kind__btn:hover {
+  background: #fff6dd;
+  border-color: rgba(184, 126, 18, 0.45);
+  transform: translateY(-1px);
+}
+
+.t3d-kind__btn.is-active {
+  background: #fff0c4;
+  border-color: #b87e12;
+  box-shadow: 0 0 0 3px rgba(184, 126, 18, 0.16);
+}
+
+.t3d-kind__caption {
+  flex: 1 0 100%;
+  min-height: 1.15em;
+  color: #1f6f58;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 /* Semáforo 3D */
 
 .t3d-semaforo-dock {
@@ -1023,5 +1082,15 @@
   .t3d-feedback {
     justify-content: center;
     text-align: center;
+  }
+
+  .t3d-kind {
+    gap: 7px;
+  }
+
+  .t3d-kind__btn {
+    width: 46px;
+    height: 46px;
+    font-size: 1.38rem;
   }
 }

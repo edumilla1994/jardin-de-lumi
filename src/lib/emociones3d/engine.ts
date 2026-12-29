@@ -25,8 +25,11 @@ export interface Emociones3DOptions {
   onSfx?: (name: Turnos3DSfx) => void
 }
 
+export type ComfortKind = 'escuchar' | 'quedarse' | 'respirar'
+
 export interface Emociones3DController {
   update: (state: Emociones3DState) => void
+  comfort: (kind: ComfortKind) => void
   setReducedMotion: (value: boolean) => void
   dispose: () => void
 }
@@ -624,6 +627,44 @@ export function createEmociones3D(
     })
   }
 
+  /** Reacción del amigo-burbuja cuando el niño lo acompaña con un gesto. */
+  const comfort = (kind: ComfortKind) => {
+    creature.react('cheer')
+    const colors =
+      kind === 'quedarse'
+        ? [0xffb3c1, 0xffd966, 0xfff0b8]
+        : kind === 'respirar'
+          ? [0x8fe3c0, 0xc7f7e4, 0xfff0b8]
+          : [0xfff0b8, 0xffd966, 0x8fe3c0]
+    triggerSparkleAtCreature(
+      colors,
+      kind === 'quedarse' ? 20 : 14,
+      kind === 'quedarse' ? 1.25 : 0.95,
+    )
+    if (kind === 'respirar') {
+      _tmp.copy(creatureWorld)
+      fx.ring(_tmp, {
+        color: 0x8fe3c0,
+        startScale: 0.55,
+        endScale: 2.2,
+        duration: 1.45,
+        opacity: 0.8,
+        camera,
+      })
+    } else {
+      _tmp.copy(clearing)
+      _tmp.y += 0.17
+      fx.ring(_tmp, {
+        color: kind === 'quedarse' ? 0xffb3c1 : 0xffd966,
+        startScale: 0.55,
+        endScale: kind === 'quedarse' ? 2.2 : 1.7,
+        duration: kind === 'quedarse' ? 1 : 0.75,
+        opacity: 0.8,
+      })
+    }
+    options.onSfx?.('chime')
+  }
+
   const dispose = () => {
     host.removeEventListener('pointerdown', onPointerDown)
     host.removeEventListener('pointermove', onPointerMove)
@@ -636,6 +677,7 @@ export function createEmociones3D(
 
   return {
     update,
+    comfort,
     setReducedMotion: (value: boolean) => {
       reducedMotion = value
       stage.setReducedMotion(value)
