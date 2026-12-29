@@ -105,6 +105,7 @@ const GAME_GUIDES = [
     title: 'Detectives de emociones',
     goal: 'Reconocer emociones en los demás a partir de caras e historias y nombrar la emoción propia del momento.',
     how: [
+      'Versión 3D: un amigo-burbuja expresa la emoción en el claro del jardín; el niño elige entre las opciones y al final nombra cómo se siente y su intensidad. La versión ilustrada está en «Modo 2D».',
       'Seis rondas breves: mira la cara y la historia y elige la emoción. Si se equivoca, puede volver a mirar o pedir una pista; no hay penalización.',
       'Al final aparece «¿Cómo te sientes TÚ ahora?»: puede elegir una o dos emociones y qué tan grande es.',
       'No hay respuestas correctas o incorrectas en la parte propia; cualquier emoción es válida.',
@@ -122,6 +123,7 @@ const GAME_GUIDES = [
     title: 'El semáforo de la calma',
     goal: 'Practicar la espera y tolerar la frustración usando estrategias de autorregulación.',
     how: [
+      'Versión 3D: un semáforo mágico tiñe el jardín de rojo o verde; se puede tocar el botón o el propio semáforo, y cada logro libera una luciérnaga. La versión ilustrada está en «Modo 2D».',
       'Tres luces: cuando está roja, espera sin tocar; cuando cambia a verde, toca el botón.',
       'Si toca en rojo, aparece una tarjeta con tres estrategias: respirar con Lumi, contar hasta 3 o decir «¡puedo esperar!». Elige una y vuelve a intentarlo sin perder nada.',
       'Si se acaba el verde sin tocar, también se intenta de nuevo con calma.',

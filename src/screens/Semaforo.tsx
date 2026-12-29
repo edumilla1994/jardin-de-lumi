@@ -11,6 +11,7 @@ interface SemaforoProps {
   onHome: () => void
   onCompleted: () => void
   onStrategy: (id: string) => void
+  onOpen3D?: () => void
 }
 
 type Phase =
@@ -28,7 +29,7 @@ const WAIT_MS = [3500, 4500, 5500]
 const GREEN_MS = [5500, 5200, 5000]
 const TOTAL_ROUNDS = 3
 
-export function Semaforo({ settings, onHome, onCompleted, onStrategy }: SemaforoProps) {
+export function Semaforo({ settings, onHome, onCompleted, onStrategy, onOpen3D }: SemaforoProps) {
   const [phase, setPhase] = useState<Phase>('intro')
   const [round, setRound] = useState(0)
   const [attempt, setAttempt] = useState(0)
@@ -208,6 +209,17 @@ export function Semaforo({ settings, onHome, onCompleted, onStrategy }: Semaforo
                 Empezar
               </button>
             </div>
+            {onOpen3D && (
+              <button
+                type="button"
+                className="link-btn link-btn--ink"
+                style={{ marginTop: 12 }}
+                onClick={onOpen3D}
+                data-testid="open-3d-semaforo"
+              >
+                ✨ Volver al 3D
+              </button>
+            )}
           </div>
         )}
 
@@ -220,13 +232,25 @@ export function Semaforo({ settings, onHome, onCompleted, onStrategy }: Semaforo
                   El semáforo de la calma
                 </h1>
               </div>
-              <div className="game-head__score">
-                <span className="score-pill score-pill--coral" data-testid="semaforo-progress">
-                  Luz {round + 1} de {TOTAL_ROUNDS}
-                </span>
-                <span className="score-pill score-pill--lumi" data-testid="semaforo-fireflies">
-                  ✦ {collected}/{TOTAL_ROUNDS}
-                </span>
+              <div className="game-head__side">
+                <div className="game-head__score">
+                  <span className="score-pill score-pill--coral" data-testid="semaforo-progress">
+                    Luz {round + 1} de {TOTAL_ROUNDS}
+                  </span>
+                  <span className="score-pill score-pill--lumi" data-testid="semaforo-fireflies">
+                    ✦ {collected}/{TOTAL_ROUNDS}
+                  </span>
+                </div>
+                {onOpen3D && (
+                  <button
+                    type="button"
+                    className="turnos3d-link"
+                    onClick={onOpen3D}
+                    data-testid="open-3d-semaforo"
+                  >
+                    <span aria-hidden="true">✨</span> Volver al 3D
+                  </button>
+                )}
               </div>
             </header>
 
@@ -396,6 +420,11 @@ export function Semaforo({ settings, onHome, onCompleted, onStrategy }: Semaforo
               <button type="button" className="btn btn--primary" onClick={resetGame} data-testid="semaforo-replay">
                 Jugar otra vez
               </button>
+              {onOpen3D && (
+                <button type="button" className="btn btn--quiet" onClick={onOpen3D} data-testid="open-3d-semaforo">
+                  Volver al 3D
+                </button>
+              )}
               <button type="button" className="btn btn--quiet" onClick={onHome}>
                 Volver al jardín
               </button>

@@ -113,6 +113,6 @@ Objetivo, cómo jugar, preguntas para conversar y qué observar en cada juego; r
 4. El resumen de sesión se copia a la nota clínica sin datos personales.
 5. La app no falla sin conexión tras la primera carga y la voz suena natural en español peruano.
 
-## 11. Extensión 3D (experimento)
+## 11. Los tres juegos en 3D
 
-Se añadió **Turnos con Lumi en 3D** (Three.js en un chunk diferido): un jardín nocturno procedural con un sendero de 10 piedras hasta la colina, cámara que acompaña el avance, un **dado 3D** que se lanza tocándolo y reacciones al tocar a los personajes. Conserva la lógica terapéutica del juego 2D (`CHILD_STEPS`/`LUMI_STEPS`), la tarjeta de calma, las voces (con 4 clips nuevos para el resultado del dado) y el registro en el resumen. Detalle de diseño e implementación en [`turnos3d.md`](turnos3d.md).
+Los tres mini-juegos abren en **3D por defecto** y conservan su **Modo 2D** ilustrado como alternativa (enlace en la cabecera y respaldo sin WebGL). Comparten un jardín nocturno procedural con Three.js en chunks diferidos: **Turnos con Lumi** (dado 3D que se toca o desliza), **Detectives de emociones** (un amigo-burbuja con seis expresiones y orbes de autoevaluación) y **El semáforo de la calma** (semáforo mágico que tiñe el jardín, se puede tocar y libera luciérnagas). Se mantienen la lógica terapéutica, las voces, la tarjeta de calma y el registro en el resumen. Detalle de diseño, investigación y arquitectura en [`juegos3d.md`](juegos3d.md).

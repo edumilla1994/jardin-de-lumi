@@ -1,12 +1,12 @@
 import * as THREE from 'three'
-import { COLORS, PALETTE_NUM as C } from './palette'
-import { createTextureSet } from './textures'
-import { buildScenery } from './scenery'
-import { createLumi, createSunBuddy, createBlobShadow, type LumiMood } from './characters'
+import { COLORS, PALETTE_NUM as C } from '../jardin3d/palette'
+import { createTextureSet } from '../jardin3d/textures'
+import { buildScenery } from '../jardin3d/scenery'
+import { createLumi, createSunBuddy, createBlobShadow, type LumiMood } from '../jardin3d/characters'
 import { createDie, type DieWho } from './die'
-import { createFx } from './fx'
-import { GOAL, STONE_POINTS, pathFrameAt, type PathFrame } from './path'
-import { makeRng } from './rng'
+import { createFx } from '../jardin3d/fx'
+import { GOAL, STONE_POINTS, pathFrameAt, type PathFrame } from '../jardin3d/path'
+import { makeRng } from '../jardin3d/rng'
 
 export type { DieWho }
 

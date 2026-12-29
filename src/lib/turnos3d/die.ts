@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type { TextureSet } from './textures'
-import { PALETTE_NUM as C } from './palette'
+import type { TextureSet } from '../jardin3d/textures'
+import { PALETTE_NUM as C } from '../jardin3d/palette'
 
 export type DieWho = 'child' | 'lumi'
 

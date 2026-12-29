@@ -14,8 +14,10 @@ import { Emociones } from './screens/Emociones'
 import { Semaforo } from './screens/Semaforo'
 import { Guia } from './screens/Guia'
 
-// La pantalla 3D (Three.js) se carga solo cuando se abre: el resto de la app sigue liviana.
+// Las pantallas 3D (Three.js) se cargan solo cuando se abren: el resto de la app sigue liviano.
 const Turnos3D = lazy(() => import('./screens/Turnos3D'))
+const Emociones3D = lazy(() => import('./screens/Emociones3D'))
+const Semaforo3D = lazy(() => import('./screens/Semaforo3D'))
 
 function appendEvent(stats: StoredState['stats'], game: 'turnos' | 'emociones' | 'semaforo' | 'calma', label: string) {
   return [...stats.events, newEvent(game, label)].slice(-25)
@@ -186,12 +188,47 @@ export default function App() {
             />
           </Suspense>
         )}
+        {screen === 'emociones3d' && (
+          <Suspense
+            fallback={
+              <div className="t3d-suspense" role="status">
+                Preparando el claro de las emociones…
+              </div>
+            }
+          >
+            <Emociones3D
+              settings={settings}
+              onHome={() => navigate('home')}
+              onOpen2D={() => navigate('emociones')}
+              onCompleted={completeEmociones}
+              onSelfCheck={recordSelfCheck}
+            />
+          </Suspense>
+        )}
+        {screen === 'semaforo3d' && (
+          <Suspense
+            fallback={
+              <div className="t3d-suspense" role="status">
+                Encendiendo el semáforo del jardín…
+              </div>
+            }
+          >
+            <Semaforo3D
+              settings={settings}
+              onHome={() => navigate('home')}
+              onOpen2D={() => navigate('semaforo')}
+              onCompleted={completeSemaforo}
+              onStrategy={recordStrategy}
+            />
+          </Suspense>
+        )}
         {screen === 'emociones' && (
           <Emociones
             settings={settings}
             onHome={() => navigate('home')}
             onCompleted={completeEmociones}
             onSelfCheck={recordSelfCheck}
+            onOpen3D={() => navigate('emociones3d')}
           />
         )}
         {screen === 'semaforo' && (
@@ -200,6 +237,7 @@ export default function App() {
             onHome={() => navigate('home')}
             onCompleted={completeSemaforo}
             onStrategy={recordStrategy}
+            onOpen3D={() => navigate('semaforo3d')}
           />
         )}
         {screen === 'guia' && (

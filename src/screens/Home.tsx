@@ -149,38 +149,40 @@ export function Home({ stats, onStart, onOpenGuide }: HomeProps) {
         <button
           type="button"
           className="door door--emociones"
-          onClick={() => onStart('emociones')}
+          onClick={() => onStart('emociones3d')}
           data-testid="door-emociones"
         >
           <span className="door__art">
+            <span className="door__badge">✨ 3D</span>
             <CarasArt />
           </span>
-          <span className="door__kicker">Caras y emociones</span>
+          <span className="door__kicker">Caras y emociones · 3D</span>
           <span className="door__title">Detectives de emociones</span>
           <span className="door__desc">
-            Descubre cómo se sienten los demás y cómo te sientes tú ahora.
+            Descubre cómo se siente un amigo del jardín y cómo te sientes tú ahora.
           </span>
           <span className="door__cta">
-            Entrar <ArrowIcon />
+            Jugar en 3D <ArrowIcon />
           </span>
         </button>
 
         <button
           type="button"
           className="door door--semaforo"
-          onClick={() => onStart('semaforo')}
+          onClick={() => onStart('semaforo3d')}
           data-testid="door-semaforo"
         >
           <span className="door__art">
+            <span className="door__badge">✨ 3D</span>
             <SemaforoArt />
           </span>
-          <span className="door__kicker">Esperar con calma</span>
+          <span className="door__kicker">Esperar con calma · 3D</span>
           <span className="door__title">El semáforo de la calma</span>
           <span className="door__desc">
-            Practica esperar cuando algo no sale como quieres. Respira y vuelve a intentar.
+            Espera la luz verde del semáforo mágico. Si te apuras, respira y vuelve a intentar.
           </span>
           <span className="door__cta">
-            Entrar <ArrowIcon />
+            Jugar en 3D <ArrowIcon />
           </span>
         </button>
       </div>

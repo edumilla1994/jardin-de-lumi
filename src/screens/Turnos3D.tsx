@@ -7,7 +7,7 @@ import { Lumi } from '../components/Lumi'
 import { EmotionFace } from '../components/EmotionFace'
 import { BreathingModal } from '../components/BreathingModal'
 import { createTurnos3D, type DieWho, type Turnos3DController } from '../lib/turnos3d/engine'
-import './turnos3d.css'
+import './jardin3d.css'
 
 interface Turnos3DProps {
   settings: AppSettings

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { PALETTE_NUM as C } from './palette'
 import type { TextureSet } from './textures'
 
-export type LumiMood = 'happy' | 'wow' | 'cheer'
+export type LumiMood = 'happy' | 'wow' | 'cheer' | 'calm'
 
 export interface LumiRig {
   group: THREE.Group
@@ -271,12 +271,13 @@ export function createLumi(textures: TextureSet): LumiRig {
   const setMood = (mood: LumiMood) => {
     const wow = mood === 'wow'
     const cheer = mood === 'cheer'
-    eyes.visible = !cheer
-    closedEyes.visible = cheer
+    const calm = mood === 'calm'
+    eyes.visible = !cheer && !calm
+    closedEyes.visible = cheer || calm
     smile.visible = !wow
     mouthO.visible = wow
     eyes.scale.setScalar(wow ? 1.22 : 1)
-    smile.scale.setScalar(cheer ? 1.22 : 1)
+    smile.scale.setScalar(cheer ? 1.22 : calm ? 0.95 : 1)
   }
 
   const animate: LumiRig['animate'] = (time, dt, opts) => {

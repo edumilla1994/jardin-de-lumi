@@ -4,7 +4,9 @@
    grandes en HTML para mantener accesibilidad y legibilidad.
    ============================================================ */
 
-.turnos3d {
+.turnos3d,
+.emociones3d,
+.semaforo3d {
   width: min(1180px, calc(100% - 40px));
   margin: 0 auto;
   padding: 8px 0 24px;
@@ -499,7 +501,9 @@
 
 /* Adaptación a tablet vertical y móvil */
 @media (max-width: 820px) {
-  .turnos3d {
+  .turnos3d,
+  .emociones3d,
+  .semaforo3d {
     width: calc(100% - 24px);
   }
 
@@ -586,5 +590,438 @@
   .t3d-dock,
   .t3d-sheet {
     animation: none !important;
+  }
+}
+
+/* ---------- Detectives de emociones 3D y Semáforo 3D ---------- */
+
+.t3d-pill--sun {
+  border-color: rgba(255, 200, 87, 0.45);
+}
+
+.t3d-pill--coral {
+  border-color: rgba(255, 131, 112, 0.45);
+}
+
+.t3d-emociones {
+  width: min(800px, calc(100% - 28px));
+  padding: 13px 16px 13px;
+}
+
+.t3d-story {
+  margin-bottom: 9px;
+}
+
+.t3d-story__label {
+  display: inline-block;
+  margin-bottom: 1px;
+  color: #1f6f58;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.t3d-story p {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 1.7vw, 1.28rem);
+  line-height: 1.24;
+}
+
+.t3d-options {
+  margin-bottom: 6px;
+  gap: 8px;
+}
+
+.t3d-options .option-btn {
+  padding: 6px 5px 8px;
+  border-radius: 20px;
+  font-size: 0.98rem;
+  gap: 1px;
+}
+
+.t3d-options .option-btn svg {
+  width: 44px;
+  height: 44px;
+}
+
+.t3d-sheet__foot {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.t3d-inline-link {
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: #1f6f58;
+  font-weight: 800;
+  font-size: 0.93rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.t3d-hint {
+  margin: 0;
+  color: #465650;
+  font-size: 0.93rem;
+  line-height: 1.32;
+  text-align: center;
+}
+
+.t3d-hint strong {
+  color: var(--ink);
+}
+
+.t3d-hint--wrong strong {
+  color: #8e2f22;
+}
+
+.t3d-hint__extra {
+  display: block;
+  margin-top: 2px;
+  color: #54665f;
+  font-size: 0.88rem;
+}
+
+.t3d-feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.t3d-feedback > svg {
+  flex: none;
+}
+
+.t3d-feedback__body {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.t3d-feedback__body strong {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.18rem;
+  color: var(--ink);
+}
+
+.t3d-feedback__body p {
+  margin: 2px 0 0;
+  color: #465650;
+  font-size: 0.94rem;
+  line-height: 1.34;
+}
+
+.t3d-feedback .btn {
+  min-height: 48px;
+  padding: 10px 22px;
+  font-size: 1rem;
+}
+
+.t3d-self {
+  width: min(860px, calc(100% - 28px));
+  padding: 11px 16px 13px;
+  text-align: center;
+}
+
+.t3d-self__title {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 2.1vw, 1.62rem);
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.t3d-self__sub {
+  margin: 0 0 7px;
+  color: #54665f;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.t3d-self__picker {
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.t3d-self__btn {
+  position: relative;
+  padding: 5px 4px 7px;
+  border-radius: 16px;
+  border-width: 2px;
+  font-size: 0.8rem;
+  gap: 1px;
+}
+
+.t3d-self__btn svg {
+  width: 44px;
+  height: 44px;
+}
+
+.t3d-self__btn.is-active {
+  border-color: #1f6f58;
+  background: var(--option-soft);
+  box-shadow: 0 0 0 3px rgba(31, 111, 88, 0.16);
+  transform: translateY(-2px);
+}
+
+.t3d-self__check {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1f6f58;
+  color: #fff6e5;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.t3d-self__intensity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+
+.t3d-self__label {
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: #465650;
+}
+
+.t3d-intensity {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.t3d-intensity__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fffdf7;
+  border: 2px solid rgba(16, 48, 46, 0.12);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.93rem;
+}
+
+.t3d-intensity__btn.is-active {
+  background: #fff0c4;
+  border-color: #b87e12;
+  box-shadow: 0 0 0 3px rgba(184, 126, 18, 0.18);
+}
+
+.t3d-intensity__dot {
+  border-radius: 50%;
+  background: #ffc857;
+}
+
+.t3d-intensity__dot--poca {
+  width: 6px;
+  height: 6px;
+}
+
+.t3d-intensity__dot--media {
+  width: 10px;
+  height: 10px;
+}
+
+.t3d-intensity__dot--mucha {
+  width: 14px;
+  height: 14px;
+  background: #ff8370;
+}
+
+.t3d-self__actions {
+  display: flex;
+  justify-content: center;
+}
+
+.t3d-self__actions .btn {
+  min-height: 46px;
+  padding: 9px 30px;
+  font-size: 1.02rem;
+}
+
+.t3d-finish__faces {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.t3d-finish__chips {
+  margin-bottom: 8px;
+}
+
+/* Semáforo 3D */
+
+.t3d-semaforo-dock {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(700px, calc(100% - 28px));
+  padding: 12px 16px;
+}
+
+.t3d-semaforo-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.t3d-semaforo-dock .signal-card {
+  max-width: none;
+  padding: 10px 14px;
+  border-radius: 20px;
+}
+
+.t3d-semaforo-dock .signal-card__title {
+  font-size: 1.5rem;
+}
+
+.t3d-semaforo-dock .signal-card__sub {
+  font-size: 0.9rem;
+  margin-top: 2px;
+}
+
+.t3d-semaforo-dock .signal-card__icon {
+  font-size: 1.65rem;
+}
+
+.t3d-semaforo-help {
+  margin: 0 4px;
+  color: #54665f;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.t3d-semaforo-dock .semaforo-btn {
+  flex: none;
+  width: 104px;
+  height: 104px;
+  font-size: 1.3rem;
+}
+
+.t3d-count {
+  width: min(380px, calc(100% - 28px));
+  padding: 11px 18px 13px;
+  text-align: center;
+}
+
+.t3d-count .count-card__label {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.t3d-count .count-card__number {
+  font-size: 3.7rem;
+  margin: 2px 0;
+  animation-duration: 0.4s;
+}
+
+.t3d-count .count-card__hint {
+  font-size: 0.9rem;
+}
+
+.t3d-moment {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(620px, calc(100% - 28px));
+  padding: 12px 18px;
+  text-align: left;
+}
+
+.t3d-moment > svg {
+  flex: none;
+}
+
+.t3d-moment__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.t3d-moment__body h2 {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+.t3d-moment__body p {
+  margin: 0 0 8px;
+  color: #465650;
+  font-size: 0.94rem;
+  line-height: 1.34;
+}
+
+.t3d-moment__body .btn {
+  min-height: 48px;
+  padding: 10px 24px;
+  font-size: 1.02rem;
+}
+
+.t3d-moment--success {
+  background: rgba(255, 247, 228, 0.97);
+}
+
+@media (max-width: 720px) {
+  .t3d-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .app--emociones3d .calm-fab,
+  .app--semaforo3d .calm-fab {
+    display: none;
+  }
+
+  .t3d-semaforo-dock {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .t3d-semaforo-dock .semaforo-btn {
+    align-self: center;
+    width: 94px;
+    height: 94px;
+  }
+
+  .t3d-moment {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .t3d-feedback {
+    justify-content: center;
+    text-align: center;
   }
 }

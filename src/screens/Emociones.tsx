@@ -12,11 +12,12 @@ interface EmocionesProps {
   onHome: () => void
   onCompleted: (summary: { rounds: number; firstTry: number; hints: number }) => void
   onSelfCheck: (emotions: EmotionId[], intensity: Intensity) => void
+  onOpen3D?: () => void
 }
 
 type Phase = 'intro' | 'round' | 'self' | 'done'
 
-export function Emociones({ settings, onHome, onCompleted, onSelfCheck }: EmocionesProps) {
+export function Emociones({ settings, onHome, onCompleted, onSelfCheck, onOpen3D }: EmocionesProps) {
   const [phase, setPhase] = useState<Phase>('intro')
   const [roundIndex, setRoundIndex] = useState(0)
   const [selected, setSelected] = useState<EmotionId | null>(null)
@@ -183,6 +184,16 @@ export function Emociones({ settings, onHome, onCompleted, onSelfCheck }: Emocio
               <button type="button" className="btn btn--primary btn--xl" onClick={startGame} data-testid="emociones-start">
                 Empezar
               </button>
+              {onOpen3D && (
+                <button
+                  type="button"
+                  className="link-btn link-btn--ink"
+                  onClick={onOpen3D}
+                  data-testid="open-3d-emociones"
+                >
+                  ✨ Volver al 3D
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -196,10 +207,22 @@ export function Emociones({ settings, onHome, onCompleted, onSelfCheck }: Emocio
                   ¿Qué emoción siente?
                 </h1>
               </div>
-              <div className="game-head__score">
-                <span className="score-pill score-pill--sun" data-testid="emociones-progress">
-                  Ronda {roundIndex + 1} de {EMOTION_ROUNDS.length}
-                </span>
+              <div className="game-head__side">
+                <div className="game-head__score">
+                  <span className="score-pill score-pill--sun" data-testid="emociones-progress">
+                    Ronda {roundIndex + 1} de {EMOTION_ROUNDS.length}
+                  </span>
+                </div>
+                {onOpen3D && (
+                  <button
+                    type="button"
+                    className="turnos3d-link"
+                    onClick={onOpen3D}
+                    data-testid="open-3d-emociones"
+                  >
+                    <span aria-hidden="true">✨</span> Volver al 3D
+                  </button>
+                )}
               </div>
             </header>
 
@@ -294,6 +317,18 @@ export function Emociones({ settings, onHome, onCompleted, onSelfCheck }: Emocio
                   No hay respuestas correctas ni incorrectas. Elige una o dos emociones.
                 </p>
               </div>
+              <div className="game-head__side">
+                {onOpen3D && (
+                  <button
+                    type="button"
+                    className="turnos3d-link"
+                    onClick={onOpen3D}
+                    data-testid="open-3d-emociones"
+                  >
+                    <span aria-hidden="true">✨</span> Volver al 3D
+                  </button>
+                )}
+              </div>
             </header>
 
             <div className="self-grid" role="group" aria-label="Elige cómo te sientes ahora">
@@ -376,6 +411,11 @@ export function Emociones({ settings, onHome, onCompleted, onSelfCheck }: Emocio
               <button type="button" className="btn btn--primary" onClick={resetGame} data-testid="emociones-replay">
                 Explorar otra vez
               </button>
+              {onOpen3D && (
+                <button type="button" className="btn btn--quiet" onClick={onOpen3D} data-testid="open-3d-emociones">
+                  Volver al 3D
+                </button>
+              )}
               <button type="button" className="btn btn--quiet" onClick={onHome}>
                 Volver al jardín
               </button>

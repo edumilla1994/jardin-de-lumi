@@ -2,46 +2,47 @@
 
 **En vivo:** https://jardin-de-lumi.vercel.app · **Repositorio:** https://github.com/edumilla1994/jardin-de-lumi
 
-Aplicación web tranquila con **tres mini-juegos para niños y niñas de 7 a 10 años** que se usan en sesión junto a una psicóloga o psicólogo. Practica tres cosas concretas:
+Aplicación web tranquila con **tres mini-juegos en 3D para niños y niñas de 7 a 10 años** que se usan en sesión junto a una psicóloga o psicólogo. Cada juego tiene su **Modo 2D** ilustrado como alternativa. Practica tres cosas concretas:
 
 | Juego | Qué practica | Cómo |
 |---|---|---|
-| **Turnos con Lumi** | Respetar turnos: esperar el propio, dar el turno al otro y tolerar que el otro avance primero | **En 3D:** lanza el dado (tocándolo o deslizándolo) para avanzar por un jardín nocturno; cuando Lumi se adelanta aparece una tarjeta de calma (respirar, decir cómo me siento o esperar y seguir). La versión ilustrada está a un toque en «Modo 2D». |
-| **Detectives de emociones** | Reconocer emociones en otros y nombrar la emoción propia del momento | Seis rondas de caras + historias y, al final, «¿Cómo te sientes TÚ ahora?» con intensidad |
-| **El semáforo de la calma** | Tolerar la espera y la frustración usando estrategias de regulación | Luz roja = esperar; luz verde = tocar. Si se apura, elige una estrategia (respirar, contar hasta 3, decir «¡puedo esperar!») y vuelve a intentarlo |
+| **Turnos con Lumi** | Respetar turnos: esperar el propio, dar el turno al otro y tolerar que el otro avance primero | **En 3D:** lanza el dado (tocándolo o deslizándolo) para avanzar por un jardín nocturno; cuando Lumi se adelanta aparece una tarjeta de calma (respirar, decir cómo me siento o esperar y seguir). |
+| **Detectives de emociones** | Reconocer emociones en otros y nombrar la emoción propia del momento | **En 3D:** un amigo-burbuja expresa la emoción de seis historias distintas; al final, «¿Cómo te sientes TÚ ahora?» con hasta dos emociones e intensidad. |
+| **El semáforo de la calma** | Tolerar la espera y la frustración usando estrategias de regulación | **En 3D:** un semáforo mágico tiñe el jardín de rojo (espera) o verde (toca el semáforo o el botón). Si te apuras, eliges una estrategia (respirar, contar hasta 3, decir «¡puedo esperar!») y vuelves a intentarlo. |
 
 Siempre disponible: **Rincón de calma** (tres respiraciones guiadas) y **Guía para la terapeuta** con orientaciones, preguntas para conversar, qué observar y un resumen copiable de la sesión.
 
 > Herramienta de apoyo psicoeducativo. No es una prueba psicométrica, no diagnostica ni reemplaza el juicio clínico. Los datos se guardan **solo en la tablet** (almacenamiento local), sin nombres ni envío a internet.
 
-## Turnos con Lumi en 3D
+## Los tres juegos en 3D
 
-La puerta **«Turnos con Lumi»** del inicio abre directamente la aventura en 3D (Three.js se carga de forma diferida: el resto de la app no pesa más). La versión ilustrada sigue disponible como **«Modo 2D»** en la cabecera del juego y como respaldo si el dispositivo no puede dibujar WebGL.
+Las tres puertas del inicio abren directamente su aventura en 3D (Three.js se carga de forma diferida por juego: el resto de la app no pesa más). Cada juego tiene un enlace **«Modo 2D»** en la cabecera y, si el dispositivo no puede dibujar WebGL, ofrece «Jugar versión ilustrada».
 
-- **El dado:** en tu turno toca el dado 3D o deslízalo con el dedo (también sirve el botón «Lanzar dado»). Gira entre chispas, cae con una onda de luz y muestra cuántas piedras avanzas (1 o 2), con un «+1» / «+2» flotante y la voz de Camila. En el turno de Lumi, el dado se lanza al decir «¡Te toca, Lumi!» y pulsar el botón o el dado. La secuencia de resultados está calibrada para conservar el recorrido terapéutico: Lumi se adelanta una sola vez y ambos llegan juntos a la colina.
-- **Un jardín mágico:** aurora boreal animada, luna con destello, estrellas fugaces, un gran árbol luminoso en la colina, farolitos de piedra, pétalos que caen, estanque con lotos farol y ondas, sombras suaves, luciérnagas y confeti al llegar.
-- **Toca el mundo:** arrastra para mirar alrededor (vuelve solo a la vista base); toca a Lumi o al sol para que reaccionen; toca el estanque para hacer ondas, los hongos para que reboten soltando esporas, o el suelo para chispitas, con sonidos suaves que respetan el interruptor de Sonido.
-- **Misma voz y calma:** se reutilizan las narraciones de Camila y se añadieron 4 clips para cantar el resultado del dado; la tarjeta de calma, el Rincón de calma y el registro en la Guía funcionan igual que en 2D. El resumen de la Guía suma las mismas luciérnagas y estrategias.
-- **Rendimiento y sin conexión:** todo el 3D es procedural (geometría y texturas dibujadas en canvas), sin modelos ni imágenes externas. La resolución se adapta si el dispositivo va lento (y `?calidad=alta` fuerza la máxima calidad), respeta `prefers-reduced-motion` y, si no hay WebGL, ofrece abrir la versión ilustrada.
-- Detalles de diseño y decisiones técnicas en [`docs/turnos3d.md`](docs/turnos3d.md).
+- **Turnos con Lumi:** das vueltas al dado 3D tocándolo o deslizándolo (también hay botón «Lanzar dado»); gira entre chispas, cae con una onda de luz y muestra 1 o 2, con un «+1» / «+2» flotante y la voz de Camila. La secuencia está calibrada para conservar el recorrido terapéutico: Lumi se adelanta una sola vez y ambos llegan juntos a la colina.
+- **Detectives de emociones:** un amigo-burbuja expresa cada emoción con color, cara y movimiento propios (alegría con lengüita y chispas, tristeza con lágrima, enojo con vaporcitos, miedo con sudor y tiritar, sorpresa con saltitos, calma respirando con halo y pétalos). En la autoevaluación, orbes de tus emociones flotan junto a Lumi y crecen con la intensidad.
+- **El semáforo de la calma:** un semáforo mágico en el claro; en rojo el jardín se tiñe de cálido y un aro de respiración se expande y contrae despacio; en verde se enciende, suena «¡Ahora!» y puedes tocar el **botón o el propio semáforo**. Cada logro libera una luciérnaga que orbita la linterna.
+- **Un jardín mágico compartido:** aurora boreal animada, luna con destello, estrellas fugaces, un gran árbol luminoso en la colina, farolitos de piedra, pétalos que caen, estanque con lotos farol y ondas, sombras suaves y luciérnagas. En todos los juegos puedes arrastrar para mirar alrededor (vuelve solo a la vista base), tocar a Lumi o al sol, hacer ondas en el estanque, rebotar hongos y soltar chispitas en el suelo, con sonidos suaves que respetan el interruptor de Sonido.
+- **Misma voz y calma:** 47 narraciones de Camila (incluye 4 clips nuevos para el resultado del dado); las tarjetas de calma, el Rincón de calma y el registro en la Guía funcionan igual que en 2D.
+- **Rendimiento y sin conexión:** todo el 3D es procedural (geometría y texturas dibujadas en canvas), sin modelos ni imágenes externas; la resolución se adapta si el dispositivo va lento (`?calidad=alta` fuerza la máxima calidad), respeta `prefers-reduced-motion` y funciona sin conexión tras la primera carga.
+- Detalles de diseño, investigación y decisiones técnicas en [`docs/juegos3d.md`](docs/juegos3d.md).
 
 ## Capturas
 
-| Inicio | Turnos con Lumi |
+| Inicio | Turnos con Lumi (3D) |
 |---|---|
-| ![Inicio](docs/capturas/01_inicio.png) | ![Turnos con Lumi](docs/capturas/02_turnos.png) |
-| **Detectives de emociones** | **El semáforo de la calma** |
-| ![Detectives de emociones](docs/capturas/03_emociones.png) | ![El semáforo de la calma](docs/capturas/04_semaforo.png) |
+| ![Inicio](docs/capturas/01_inicio.png) | ![Turnos en 3D](docs/capturas/06_3d_inicio.png) |
+| **El dado** | **Calma en 3D** |
+| ![El dado](docs/capturas/07_3d_dado.png) | ![Calma en 3D](docs/capturas/08_3d_calma.png) |
+| **Detectives de emociones 3D** | **Emociones: ¿cómo te sientes tú?** |
+| ![Detectives de emociones 3D](docs/capturas/12_3d_emociones.png) | ![Emociones: tú ahora](docs/capturas/14_3d_emociones_yo.png) |
+| **El semáforo de la calma 3D (rojo)** | **El semáforo de la calma 3D (verde)** |
+| ![Semáforo rojo](docs/capturas/16_3d_semaforo_rojo.png) | ![Semáforo verde](docs/capturas/17_3d_semaforo_verde.png) |
+| **Llegada a la colina** | **Turnos en 3D (vertical)** |
+| ![Llegada a la colina](docs/capturas/09_3d_final.png) | ![Turnos en 3D vertical](docs/capturas/10_3d_vertical.png) |
+| **Turnos en 3D (móvil)** | **Alegría en el claro** |
+| ![Turnos en 3D móvil](docs/capturas/11_3d_movil.png) | ![Alegría en el claro](docs/capturas/13_3d_emociones_alegria.png) |
 
-Más detalle de la guía para la terapeuta en [`docs/capturas/05_guia.png`](docs/capturas/05_guia.png) y decisiones de diseño en [`docs/diseno.md`](docs/diseno.md).
-
-| Turnos en 3D | El dado |
-|---|---|
-| ![Turnos en 3D](docs/capturas/06_3d_inicio.png) | ![El dado](docs/capturas/07_3d_dado.png) |
-| **Calma en 3D** | **Llegada a la colina** |
-| ![Calma en 3D](docs/capturas/08_3d_calma.png) | ![Llegada a la colina](docs/capturas/09_3d_final.png) |
-| **Turnos en 3D (vertical)** | **Turnos en 3D (móvil)** |
-| ![Turnos en 3D vertical](docs/capturas/10_3d_vertical.png) | ![Turnos en 3D móvil](docs/capturas/11_3d_movil.png) |
+Capturas del **Modo 2D** ilustrado: [`02_turnos.png`](docs/capturas/02_turnos.png), [`03_emociones.png`](docs/capturas/03_emociones.png), [`04_semaforo.png`](docs/capturas/04_semaforo.png) y la guía en [`05_guia.png`](docs/capturas/05_guia.png). Decisiones de diseño en [`docs/diseno.md`](docs/diseno.md).
 
 ## Cómo se usa en la tablet
 
@@ -82,7 +83,7 @@ npm run build      # genera dist/ y el service worker PWA
 npm run preview    # sirve la build de producción
 ```
 
-Stack: **React 19 + TypeScript + Vite 8**, `vite-plugin-pwa` (Workbox), Fontsource (Fredoka + Nunito), ilustraciones SVG propias, sonidos sintetizados con Web Audio API y **Three.js 0.188** (solo en el chunk diferido de la pantalla 3D).
+Stack: **React 19 + TypeScript + Vite 8**, `vite-plugin-pwa` (Workbox), Fontsource (Fredoka + Nunito), ilustraciones SVG propias, sonidos sintetizados con Web Audio API y **Three.js 0.188** (solo en los chunks diferidos de las pantallas 3D).
 
 ### Estructura
 
@@ -100,17 +101,21 @@ src/
   lib/
     audio.ts, voice.ts  audio (Web Audio) y voz (MP3)
     storage.ts          almacenamiento local
-    turnos3d/           motor 3D (Three.js): escena, sendero, personajes, dado, efectos (fx.ts)
+    jardin3d/           base 3D compartida: stage (renderer, luces, sombras, calidad),
+                        scenery, characters (Lumi y sol), fx, textures, path, palette
+    turnos3d/           motor del juego de turnos y dado 3D
+    emociones3d/        motor del claro de emociones y amigo-burbuja
+    semaforo3d/         motor del semáforo mágico
   components/           Lumi, EmotionFace, fondo, barra superior, respiración
   screens/
     Home, Turnos, Emociones, Semaforo, Guia
-    Turnos3D.tsx        juego de turnos en 3D (carga diferida)
-    turnos3d.css        estilos del visor 3D y sus tarjetas
+    Turnos3D.tsx, Emociones3D.tsx, Semaforo3D.tsx   (juegos en 3D, carga diferida)
+    jardin3d.css        estilos de los visores 3D y sus tarjetas
   styles.css            sistema visual completo y responsive
 docs/
   diseno.md             decisiones de diseño y enfoque terapéutico
-  turnos3d.md           diseño e implementación de la versión 3D con dado
-  capturas/             capturas de la app (2D y 3D)
+  juegos3d.md           diseño, investigación e implementación de los tres juegos en 3D
+  capturas/             capturas de la app (3D y Modo 2D)
 ```
 
 ### Pruebas realizadas
@@ -121,7 +126,10 @@ docs/
 - Prueba de latencia de voz: 43 MP3 descargados una sola vez al cargar; primera voz ~70 ms; voces siguientes **2–5 ms** desde memoria; reproducción verificada **sin conexión** (offline) usando `AudioBuffer`, sin fallback HTML.
 - Simulación de tablet con toque real: **Android tablet** (Chromium 800×1280 y 1280×800, `has_touch`) y **iPad** (WebKit 810×1080 y 1080×810): sin desbordes horizontales en inicio, turnos, emociones, semáforo y guía. En Chromium con toque, el `AudioContext` queda `running` y la voz suena desde el primer toque; el desbloqueo se intenta en `pointerdown`, `touchstart`, `touchend`, `click` y directamente en los `onClick` (navegación, sonidos y prueba de audio).
 - Botón **«Probar sonido y voz»** en la guía y verificación de interruptores de Sonido/Voz.
-- **Turnos en 3D (experiencia principal)**: flujo E2E completo en 1024×768, 768×1024 y móvil 390×844; tiro del dado tocándolo y deslizándolo (con toque real sobre el dado 3D); tarjeta de calma resuelta por «nombrar emoción» y por «esperar y seguir»; reinicio y llegada a la colina; interacciones con estanque (ondas), hongos (rebote y esporas), personajes y órbita por arrastre; `prefers-reduced-motion`; respaldo a Modo 2D; sin errores de consola. Build de producción con Three.js en chunk diferido (175 KB gzip) y service worker precacheando todo, incluidas las 4 voces nuevas.
+- **Turnos en 3D**: flujo E2E completo en 1024×768, 768×1024 y móvil 390×844; tiro del dado tocándolo y deslizándolo (con toque real sobre el dado 3D); tarjeta de calma resuelta por «nombrar emoción» y por «esperar y seguir»; reinicio y llegada a la colina; interacciones con estanque (ondas), hongos (rebote y esporas), personajes y órbita por arrastre; `prefers-reduced-motion`; respaldo a Modo 2D; sin errores de consola.
+- **Detectives de emociones 3D**: seis rondas completas con error deliberado y pista, autoevaluación con dos emociones e intensidad persistida en `localStorage`, pantallas de inicio/ronda/acierto/error/autoevaluación/cierre, tablet vertical y móvil sin desbordes; sin errores de consola.
+- **El semáforo de la calma 3D**: tres rondas completas con acierto por botón y por toque directo al semáforo 3D, toque temprano con estrategias «contar hasta 3» y «decir ¡puedo esperar!», tres luciérnagas y cierre; tablet vertical y móvil; sin errores de consola.
+- **Build de producción:** chunks 3D diferidos (Turnos, Emociones y Semáforo) con Three.js fuera del bundle inicial y service worker precacheando todo, incluidas las 4 voces nuevas del dado.
 
 ## Despliegue en Vercel
 
